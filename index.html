@@ -106,7 +106,7 @@
       border-color: var(--gold);
     }
 
-    /* 2-MODE MAIN SWITCHER (AUDIO STUDIO vs VIDEO STUDIO) */
+    /* 2-MODE MAIN SWITCHER */
     .main-mode-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -313,15 +313,8 @@
       padding: 0 2px;
     }
 
-    .preset-chip .default-star.is-default {
-      color: var(--green);
-    }
-
-    .preset-chip .del-preset {
-      color: var(--red);
-      font-weight: 800;
-      padding: 0 2px;
-    }
+    .preset-chip .default-star.is-default { color: var(--green); }
+    .preset-chip .del-preset { color: var(--red); font-weight: 800; padding: 0 2px; }
 
     .save-preset-btn {
       background: rgba(16, 185, 129, 0.15);
@@ -347,7 +340,7 @@
       flex-shrink: 0;
     }
 
-    /* --- STICKY VIDEO STAGE (VISIBLE ONLY IN VIDEO STUDIO MODE) --- */
+    /* --- STICKY VIDEO STAGE --- */
     .sticky-video-stage {
       display: none;
       background: #08090d;
@@ -359,9 +352,7 @@
       position: relative;
     }
 
-    .sticky-video-stage.open {
-      display: flex;
-    }
+    .sticky-video-stage.open { display: flex; }
 
     canvas#vizPreviewCanvas {
       max-width: 100%;
@@ -513,12 +504,8 @@
       user-select: none;
     }
 
-    .step-btn:active {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
+    .step-btn:active { background: var(--accent); border-color: var(--accent); }
 
-    /* Thumb-only touch drag prevents accidental changes while scrolling vertically */
     input[type="range"] {
       -webkit-appearance: none;
       width: 100%;
@@ -555,7 +542,7 @@
     input[type="range"].gold-slider::-webkit-slider-thumb { background: var(--gold); }
     input[type="range"].green-slider::-webkit-slider-thumb { background: var(--green); }
 
-    /* 7-BAND EQ WITH +/- BUTTONS */
+    /* 7-BAND EQ */
     .eq-presets {
       display: flex;
       gap: 6px;
@@ -628,7 +615,7 @@
     input[type="range"].vertical-eq { width: 92px; transform: rotate(-90deg); }
     .eq-freq { font-size: 0.69rem; font-weight: 600; color: var(--text-muted); }
 
-    /* Segmented Buttons */
+    /* Segmented Buttons & Wave Style Grid */
     .seg-group {
       display: flex;
       background: #12141a;
@@ -655,6 +642,32 @@
     .seg-btn.active { background: var(--accent); color: #fff; }
     .seg-btn.active.purple { background: var(--purple); color: #fff; }
     .seg-btn.active.gold { background: var(--gold); color: #000; }
+
+    .style-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .style-chip {
+      background: #12141a;
+      border: 1px solid var(--border);
+      color: #d1d5db;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.12s;
+    }
+
+    .style-chip.active {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: var(--purple);
+      color: #fff;
+    }
 
     .grid-2col {
       display: grid;
@@ -764,7 +777,7 @@
 
     .progress-status { font-size: 0.75rem; color: var(--gold); flex: 1; }
 
-    /* --- BOTTOM DOCKS (SEPARATE FOR AUDIO & VIDEO MODES) --- */
+    /* --- BOTTOM DOCKS --- */
     .bottom-dock {
       background: var(--bg-panel);
       border-top: 1px solid var(--border);
@@ -910,7 +923,7 @@
   <!-- PRESETS & DEVICE EXPORT/IMPORT BAR -->
   <div class="presets-bar" id="presetsBar"></div>
 
-  <!-- STICKY LIVE VIDEO PREVIEW (ONLY VISIBLE IN VIDEO STUDIO MODE) -->
+  <!-- STICKY LIVE VIDEO PREVIEW -->
   <div class="sticky-video-stage" id="stickyVideoStage">
     <canvas id="vizPreviewCanvas" width="640" height="360"></canvas>
   </div>
@@ -1242,19 +1255,23 @@
       </div>
     </div>
 
-    <!-- ================= VIDEO STUDIO PANELS (NO LONG SCROLLING!) ================= -->
+    <!-- ================= VIDEO STUDIO PANELS ================= -->
 
-    <!-- V1. WAVE STYLE, FLIP & POSITION PANEL -->
+    <!-- V1. 7 WAVE STYLES, APPEARANCE & LAYOUT PANEL -->
     <div class="panel-card" id="panel-v-wave">
       <div class="panel-header">
-        <span class="panel-title">🌊 Wave Style, Flip & Repeat</span>
+        <span class="panel-title">🌊 Wave Styles & Custom Appearance</span>
       </div>
 
-      <div class="control-label"><span>Wave Shape Style</span></div>
-      <div class="seg-group">
-        <button class="seg-btn active" id="waveSmooth" onclick="setWaveStyle('smooth')">〰️ Smooth Wave</button>
-        <button class="seg-btn" id="waveBars" onclick="setWaveStyle('bars')">📊 Mirror Bars</button>
-        <button class="seg-btn" id="waveDual" onclick="setWaveStyle('dual')">✨ Dual Glow</button>
+      <div class="control-label"><span>Choose Wave Style (7 Styles)</span></div>
+      <div class="style-chip-grid">
+        <button type="button" class="style-chip active" id="style-smooth" onclick="setWaveStyle('smooth')">〰️ Smooth Wave</button>
+        <button type="button" class="style-chip" id="style-bars" onclick="setWaveStyle('bars')">📊 Mirror Bars</button>
+        <button type="button" class="style-chip" id="style-dual" onclick="setWaveStyle('dual')">✨ Dual Glow Wave</button>
+        <button type="button" class="style-chip" id="style-circular" onclick="setWaveStyle('circular')">⭕ Halo Ring (Circle)</button>
+        <button type="button" class="style-chip" id="style-neon" onclick="setWaveStyle('neon')">⚡ Neon Electric Line</button>
+        <button type="button" class="style-chip" id="style-peaks" onclick="setWaveStyle('peaks')">🏔️ 3D Mountain Peaks</button>
+        <button type="button" class="style-chip" id="style-particles" onclick="setWaveStyle('particles')" style="grid-column: span 2;">🌟 Floating Particle Dots + Wave</button>
       </div>
 
       <div class="control-label"><span>🔄 Flip Wave Direction</span></div>
@@ -1277,7 +1294,7 @@
         <button class="seg-btn" id="rep3" onclick="setWaveRepeat(3)">3x Repeat</button>
       </div>
 
-      <div class="grid-2col" style="margin-bottom: 0;">
+      <div class="grid-2col" style="margin-bottom: 10px;">
         <div>
           <div class="control-label"><span>Primary Wave Color</span></div>
           <input type="color" id="waveColor1" value="#f59e0b" />
@@ -1285,6 +1302,71 @@
         <div>
           <div class="control-label"><span>Secondary / Glow Color</span></div>
           <input type="color" id="waveColor2" value="#3b82f6" />
+        </div>
+      </div>
+
+      <!-- Custom Wave Appearance Controls -->
+      <div class="sub-section-box">
+        <div class="sub-section-title"><span>🎨 Custom Wave Styling</span></div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Line Thickness (Stroke Width)</span>
+            <span class="control-val gold" id="waveThicknessVal">3px</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('waveThickness', -0.5)">−</button>
+            <input type="range" class="gold-slider" id="waveThickness" min="1" max="8" step="0.5" value="3" />
+            <button type="button" class="step-btn" onclick="stepSlider('waveThickness', 0.5)">+</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Glow Intensity (Neon Blur)</span>
+            <span class="control-val" id="waveGlowVal">14px</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('waveGlow', -2)">−</button>
+            <input type="range" id="waveGlow" min="0" max="30" step="1" value="14" />
+            <button type="button" class="step-btn" onclick="stepSlider('waveGlow', 2)">+</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Fill Opacity (Inside Color)</span>
+            <span class="control-val green" id="waveFillOpacityVal">45%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('waveFillOpacity', -5)">−</button>
+            <input type="range" class="green-slider" id="waveFillOpacity" min="0" max="100" step="5" value="45" />
+            <button type="button" class="step-btn" onclick="stepSlider('waveFillOpacity', 5)">+</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Wave Edge Offset (Move Up/Down)</span>
+            <span class="control-val" id="waveOffsetVal">0%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('waveOffset', -2)">−</button>
+            <input type="range" id="waveOffset" min="0" max="35" step="1" value="0" />
+            <button type="button" class="step-btn" onclick="stepSlider('waveOffset', 2)">+</button>
+          </div>
+        </div>
+
+        <div class="control-group" style="margin-bottom: 0;">
+          <div class="control-label">
+            <span>Curve Smoothness (Silky vs Sharp)</span>
+            <span class="control-val gold" id="waveSmoothnessVal">60%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('waveSmoothness', -10)">−</button>
+            <input type="range" class="gold-slider" id="waveSmoothness" min="0" max="100" step="10" value="60" />
+            <button type="button" class="step-btn" onclick="stepSlider('waveSmoothness', 10)">+</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1421,14 +1503,28 @@
       </div>
 
       <div class="sub-section-box">
-        <div class="sub-section-title"><span>✍️ Video Title & Artist Overlay</span></div>
+        <div class="sub-section-title"><span>✍️ Video Title & Artist Customization</span></div>
         <div class="control-group">
           <div class="control-label"><span>Video Title (Kalam / Track Name)</span></div>
           <input type="text" id="vizTitleText" class="text-input" placeholder="e.g., Kalam / Recitation Title" />
         </div>
-        <div class="control-group" style="margin-bottom:0;">
+        <div class="control-group">
           <div class="control-label"><span>Artist / Channel Name (Auto-saved in Settings)</span></div>
           <input type="text" id="vizArtistText" class="text-input" placeholder="e.g., Abu Abdir Rahmaan / Channel Name" />
+        </div>
+        <div class="grid-2col" style="margin-bottom:0;">
+          <div>
+            <div class="control-label"><span>Font Style</span></div>
+            <select id="vizFontStyle" class="text-input" style="padding:6px;">
+              <option value="sans">Modern Sans</option>
+              <option value="serif">Classic Serif</option>
+              <option value="mono">Studio Mono</option>
+            </select>
+          </div>
+          <div>
+            <div class="control-label"><span>Title Color</span></div>
+            <input type="color" id="vizTitleColor" value="#ffffff" />
+          </div>
         </div>
       </div>
     </div>
@@ -1514,7 +1610,7 @@
     </button>
   </div>
 
-  <!-- STUDIO SETTINGS MODAL (DEFAULT ARTIST, TITLE & STARTUP PRESET) -->
+  <!-- STUDIO SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div class="panel-header">
@@ -1549,7 +1645,7 @@
   const EQ_LABELS = ['60Hz', '170Hz', '350Hz', '1kHz', '3.5kHz', '8kHz', '14kHz'];
   let eqGains = [0, 0, 0, 0, 0, 0, 0];
 
-  let studioMode = 'audio'; // 'audio' | 'video'
+  let studioMode = 'audio';
   let audioCtx = null;
   let audioBuffer = null;
   let baseAudioName = "Processed_Audio";
@@ -1588,14 +1684,14 @@
 
   // Visualizer State
   let videoRatio = '16:9';
-  let waveStyle = 'smooth';
+  let waveStyle = 'smooth'; // 'smooth' | 'bars' | 'dual' | 'circular' | 'neon' | 'peaks' | 'particles'
   let waveFlip = 'bottom';
   let treblePosition = 'sides';
   let waveRepeat = 1;
   let bgImageObj = null;
   let logoImageObj = null;
 
-  // --- STUDIO SETTINGS (LOCALSTORAGE) ---
+  // --- STUDIO SETTINGS ---
   function getStudioSettings() {
     try {
       return JSON.parse(localStorage.getItem('vocal3d_studio_settings') || '{}');
@@ -1608,7 +1704,7 @@
     localStorage.setItem('vocal3d_studio_settings', JSON.stringify(obj));
   }
 
-  // --- BUILT-IN & SAVED PRESETS (INCLUDING VISUALIZER SETTINGS) ---
+  // --- BUILT-IN & SAVED PRESETS ---
   const BUILTIN_PRESETS = [
     {
       name: "✨ Soothing High Reverb",
@@ -1638,7 +1734,8 @@
       viz: {
         waveStyle: 'smooth', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
         bassHeight: 110, midHeight: 105, trebleHeight: 95, waveSens: 125,
-        waveColor1: '#f59e0b', waveColor2: '#3b82f6'
+        waveColor1: '#f59e0b', waveColor2: '#3b82f6',
+        waveThickness: 3, waveGlow: 14, waveFillOpacity: 45, waveOffset: 0, waveSmoothness: 60
       }
     },
     {
@@ -1667,13 +1764,14 @@
       echoLowCut: 250,
       echoMix: 18,
       viz: {
-        waveStyle: 'dual', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+        waveStyle: 'peaks', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
         bassHeight: 125, midHeight: 110, trebleHeight: 100, waveSens: 130,
-        waveColor1: '#10b981', waveColor2: '#f59e0b'
+        waveColor1: '#10b981', waveColor2: '#f59e0b',
+        waveThickness: 2.5, waveGlow: 16, waveFillOpacity: 50, waveOffset: 0, waveSmoothness: 70
       }
     },
     {
-      name: "🎙️ Velvet Vocal & Glow",
+      name: "⭕ Halo Ring Recitation",
       builtin: true,
       eqOn: true,
       eq: [-1.5, 2, -1, 1.5, 3.5, 2, 1.5],
@@ -1698,9 +1796,10 @@
       echoLowCut: 200,
       echoMix: 15,
       viz: {
-        waveStyle: 'bars', waveFlip: 'center', treblePosition: 'sides', waveRepeat: 1,
-        bassHeight: 100, midHeight: 115, trebleHeight: 90, waveSens: 120,
-        waveColor1: '#a855f7', waveColor2: '#3b82f6'
+        waveStyle: 'circular', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+        bassHeight: 115, midHeight: 115, trebleHeight: 95, waveSens: 120,
+        waveColor1: '#f59e0b', waveColor2: '#a855f7',
+        waveThickness: 3, waveGlow: 18, waveFillOpacity: 35, waveOffset: 0, waveSmoothness: 60
       }
     }
   ];
@@ -1806,11 +1905,18 @@
         waveSens: parseFloat(document.getElementById('waveSens').value),
         waveColor1: document.getElementById('waveColor1').value,
         waveColor2: document.getElementById('waveColor2').value,
+        waveThickness: parseFloat(document.getElementById('waveThickness').value),
+        waveGlow: parseFloat(document.getElementById('waveGlow').value),
+        waveFillOpacity: parseFloat(document.getElementById('waveFillOpacity').value),
+        waveOffset: parseFloat(document.getElementById('waveOffset').value),
+        waveSmoothness: parseFloat(document.getElementById('waveSmoothness').value),
         bgDim: parseFloat(document.getElementById('bgDim').value),
         bgBlur: parseFloat(document.getElementById('bgBlur').value),
         logoSize: parseFloat(document.getElementById('logoSize').value),
         logoY: parseFloat(document.getElementById('logoY').value),
-        logoOpacity: parseFloat(document.getElementById('logoOpacity').value)
+        logoOpacity: parseFloat(document.getElementById('logoOpacity').value),
+        vizFontStyle: document.getElementById('vizFontStyle').value,
+        vizTitleColor: document.getElementById('vizTitleColor').value
       }
     };
   }
@@ -1919,7 +2025,7 @@
     setSliderVal('echoLowCut', p.echoLowCut ?? 200);
     setSliderVal('echoMix', p.echoMix);
 
-    // Visualizer Settings (if included in preset)
+    // Visualizer Settings
     if (p.viz) {
       if (p.viz.waveStyle) setWaveStyle(p.viz.waveStyle);
       if (p.viz.waveFlip) setWaveFlip(p.viz.waveFlip);
@@ -1931,11 +2037,18 @@
       if (p.viz.waveSens !== undefined) setSliderVal('waveSens', p.viz.waveSens);
       if (p.viz.waveColor1) document.getElementById('waveColor1').value = p.viz.waveColor1;
       if (p.viz.waveColor2) document.getElementById('waveColor2').value = p.viz.waveColor2;
+      if (p.viz.waveThickness !== undefined) setSliderVal('waveThickness', p.viz.waveThickness);
+      if (p.viz.waveGlow !== undefined) setSliderVal('waveGlow', p.viz.waveGlow);
+      if (p.viz.waveFillOpacity !== undefined) setSliderVal('waveFillOpacity', p.viz.waveFillOpacity);
+      if (p.viz.waveOffset !== undefined) setSliderVal('waveOffset', p.viz.waveOffset);
+      if (p.viz.waveSmoothness !== undefined) setSliderVal('waveSmoothness', p.viz.waveSmoothness);
       if (p.viz.bgDim !== undefined) setSliderVal('bgDim', p.viz.bgDim);
       if (p.viz.bgBlur !== undefined) setSliderVal('bgBlur', p.viz.bgBlur);
       if (p.viz.logoSize !== undefined) setSliderVal('logoSize', p.viz.logoSize);
       if (p.viz.logoY !== undefined) setSliderVal('logoY', p.viz.logoY);
       if (p.viz.logoOpacity !== undefined) setSliderVal('logoOpacity', p.viz.logoOpacity);
+      if (p.viz.vizFontStyle) document.getElementById('vizFontStyle').value = p.viz.vizFontStyle;
+      if (p.viz.vizTitleColor) document.getElementById('vizTitleColor').value = p.viz.vizTitleColor;
     }
 
     updateDockIndicators();
@@ -2001,7 +2114,7 @@
     document.getElementById('settingsModal').classList.remove('open');
   });
 
-  // --- 2-MODE STUDIO SWITCHER (AUDIO vs VIDEO) ---
+  // --- 2-MODE STUDIO SWITCHER ---
   function switchStudioMode(mode) {
     studioMode = mode;
 
@@ -2109,7 +2222,6 @@
     if (!file) return;
     baseAudioName = file.name.replace(/\.[^/.]+$/, "");
 
-    // Auto-fill custom export file names & title if not overridden
     const settings = getStudioSettings();
     document.getElementById('audioExportFileName').value = `${baseAudioName}_Studio3D`;
     document.getElementById('videoExportFileName').value = `${baseAudioName}_Visualizer`;
@@ -2575,7 +2687,7 @@
     if (studioMode === 'video' && liveGraph && liveGraph.analyser) {
       liveGraph.analyser.getByteFrequencyData(liveFreqData);
       const canvas = document.getElementById('vizPreviewCanvas');
-      renderVisualizerFrame(canvas.getContext('2d'), canvas.width, canvas.height, liveFreqData);
+      renderVisualizerFrame(canvas.getContext('2d'), canvas.width, canvas.height, liveFreqData, audioCtx.currentTime);
     }
 
     animFrameId = requestAnimationFrame(trackProgress);
@@ -2865,9 +2977,10 @@
 
   function setWaveStyle(style) {
     waveStyle = style;
-    document.getElementById('waveSmooth').classList.toggle('active', style === 'smooth');
-    document.getElementById('waveBars').classList.toggle('active', style === 'bars');
-    document.getElementById('waveDual').classList.toggle('active', style === 'dual');
+    ['smooth', 'bars', 'dual', 'circular', 'neon', 'peaks', 'particles'].forEach(s => {
+      const el = document.getElementById(`style-${s}`);
+      if (el) el.classList.toggle('active', style === s);
+    });
     if (!isPlaying) drawVisualizerPreviewStatic();
   }
 
@@ -2917,8 +3030,19 @@
   document.getElementById('clearBgBtn').addEventListener('click', () => { bgImageObj = null; drawVisualizerPreviewStatic(); });
   document.getElementById('clearLogoBtn').addEventListener('click', () => { logoImageObj = null; drawVisualizerPreviewStatic(); });
 
-  ['bgDim', 'bgBlur', 'logoSize', 'logoY', 'logoOpacity', 'bassHeight', 'midHeight', 'trebleHeight', 'waveSens', 'waveColor1', 'waveColor2', 'vizTitleText', 'vizArtistText'].forEach(id => {
-    document.getElementById(id).addEventListener('input', (e) => {
+  const vizInputIds = [
+    'bgDim', 'bgBlur', 'logoSize', 'logoY', 'logoOpacity',
+    'bassHeight', 'midHeight', 'trebleHeight', 'waveSens',
+    'waveColor1', 'waveColor2', 'waveThickness', 'waveGlow',
+    'waveFillOpacity', 'waveOffset', 'waveSmoothness',
+    'vizTitleText', 'vizArtistText', 'vizFontStyle', 'vizTitleColor'
+  ];
+
+  vizInputIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const evtName = (el.tagName === 'SELECT') ? 'change' : 'input';
+    el.addEventListener(evtName, (e) => {
       if (id === 'bgDim') document.getElementById('bgDimVal').textContent = e.target.value + '%';
       if (id === 'bgBlur') document.getElementById('bgBlurVal').textContent = e.target.value + 'px';
       if (id === 'logoSize') document.getElementById('logoSizeVal').textContent = e.target.value + '%';
@@ -2928,6 +3052,11 @@
       if (id === 'midHeight') document.getElementById('midHeightVal').textContent = e.target.value + '%';
       if (id === 'trebleHeight') document.getElementById('trebleHeightVal').textContent = e.target.value + '%';
       if (id === 'waveSens') document.getElementById('waveSensVal').textContent = e.target.value + '%';
+      if (id === 'waveThickness') document.getElementById('waveThicknessVal').textContent = e.target.value + 'px';
+      if (id === 'waveGlow') document.getElementById('waveGlowVal').textContent = e.target.value + 'px';
+      if (id === 'waveFillOpacity') document.getElementById('waveFillOpacityVal').textContent = e.target.value + '%';
+      if (id === 'waveOffset') document.getElementById('waveOffsetVal').textContent = e.target.value + '%';
+      if (id === 'waveSmoothness') document.getElementById('waveSmoothnessVal').textContent = e.target.value + '%';
       if (!isPlaying) drawVisualizerPreviewStatic();
     });
   });
@@ -2939,7 +3068,7 @@
       const val = i < 16 ? 175 : (i < 40 ? 135 : 155);
       demoBins[i] = Math.max(20, Math.round(val * (0.65 + 0.35 * Math.sin(i * 0.45))));
     }
-    renderVisualizerFrame(canvas.getContext('2d'), canvas.width, canvas.height, demoBins);
+    renderVisualizerFrame(canvas.getContext('2d'), canvas.width, canvas.height, demoBins, 1.2);
   }
 
   function getNumVal(id, fallback) {
@@ -2954,6 +3083,7 @@
     const midMult = getNumVal('midHeight', 100) / 100;
     const trebleMult = getNumVal('trebleHeight', 100) / 100;
     const overallSens = getNumVal('waveSens', 120) / 100;
+    const smoothFactor = getNumVal('waveSmoothness', 60) / 100;
 
     const weighted = new Float32Array(baseLen);
     for (let i = 0; i < baseLen; i++) {
@@ -2963,6 +3093,18 @@
       else if (ratio >= 0.68) bandMult = trebleMult;
 
       weighted[i] = Math.min(1.5, (freqBins[i] / 255) * bandMult * overallSens);
+    }
+
+    // Apply neighbor smoothing if smoothness > 0
+    if (smoothFactor > 0) {
+      const smoothed = new Float32Array(baseLen);
+      for (let i = 0; i < baseLen; i++) {
+        const prev = weighted[Math.max(0, i - 1)];
+        const next = weighted[Math.min(baseLen - 1, i + 1)];
+        const avg = (prev + weighted[i] + next) / 3;
+        smoothed[i] = weighted[i] * (1 - smoothFactor * 0.75) + avg * (smoothFactor * 0.75);
+      }
+      weighted.set(smoothed);
     }
 
     const orderedUnit = new Float32Array(baseLen);
@@ -2982,14 +3124,32 @@
     return repeated;
   }
 
-  // Core Multi-Layer Symmetrical Visualizer Renderer (0% Dimming Bug Fixed!)
-  function renderVisualizerFrame(ctx, w, h, freqBins) {
+  // Helper to trace smooth or sharp polyline points
+  function traceWavePathPoints(ctx, pts) {
+    if (pts.length === 0) return;
+    const smoothFactor = getNumVal('waveSmoothness', 60) / 100;
+    ctx.moveTo(pts[0].x, pts[0].y);
+    if (smoothFactor <= 0.1 || pts.length < 3) {
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    } else {
+      for (let i = 1; i < pts.length - 1; i++) {
+        const xc = (pts[i].x + pts[i + 1].x) / 2;
+        const yc = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x, last.y);
+    }
+  }
+
+  // Core Multi-Layer Symmetrical Visualizer Renderer (7 Wave Styles + Custom Controls)
+  function renderVisualizerFrame(ctx, w, h, freqBins, timeSec = 0) {
     ctx.save();
     ctx.clearRect(0, 0, w, h);
 
     // Layer 1: Background Image or Rich Gradient
     const blurPx = getNumVal('bgBlur', 0);
-    const dimPct = getNumVal('bgDim', 20) / 100; // Properly handles 0% without turning black!
+    const dimPct = getNumVal('bgDim', 20) / 100;
 
     if (bgImageObj) {
       if (blurPx > 0) ctx.filter = `blur(${blurPx}px)`;
@@ -3023,11 +3183,11 @@
     }
 
     // Layer 2: Center Artwork / Calligraphy Logo
+    const logoYRatio = getNumVal('logoY', 42) / 100;
+    const logoSizeRatio = getNumVal('logoSize', 34) / 100;
     if (logoImageObj) {
-      const sizeRatio = getNumVal('logoSize', 34) / 100;
-      const centerYRatio = getNumVal('logoY', 42) / 100;
       const opacityVal = getNumVal('logoOpacity', 100) / 100;
-      const maxDim = Math.min(w, h) * sizeRatio;
+      const maxDim = Math.min(w, h) * logoSizeRatio;
       const scale = Math.min(maxDim / logoImageObj.width, maxDim / logoImageObj.height);
       const lw = logoImageObj.width * scale;
       const lh = logoImageObj.height * scale;
@@ -3036,7 +3196,7 @@
       ctx.globalAlpha = opacityVal;
       ctx.shadowColor = 'rgba(0,0,0,0.65)';
       ctx.shadowBlur = Math.round(w * 0.025);
-      ctx.drawImage(logoImageObj, (w - lw) / 2, (h * centerYRatio) - (lh / 2), lw, lh);
+      ctx.drawImage(logoImageObj, (w - lw) / 2, (h * logoYRatio) - (lh / 2), lw, lh);
       ctx.restore();
     }
 
@@ -3049,16 +3209,22 @@
       ctx.shadowColor = 'rgba(0,0,0,0.9)';
       ctx.shadowBlur = 10;
 
+      const fontChoice = document.getElementById('vizFontStyle').value;
+      const fontFamily = fontChoice === 'serif'
+        ? 'Georgia, "Times New Roman", serif'
+        : (fontChoice === 'mono' ? '"Courier New", monospace' : '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif');
+      const titleCol = document.getElementById('vizTitleColor').value || '#ffffff';
+
       const baseTextY = waveFlip === 'top' ? h * 0.84 : (waveFlip === 'center' ? h * 0.14 : h * 0.72);
       if (titleStr) {
         const titleSize = Math.max(15, Math.round(w * 0.036));
-        ctx.font = `700 ${titleSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${titleSize}px ${fontFamily}`;
+        ctx.fillStyle = titleCol;
         ctx.fillText(titleStr, w / 2, baseTextY);
       }
       if (artistStr) {
         const artistSize = Math.max(12, Math.round(w * 0.024));
-        ctx.font = `600 ${artistSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.font = `600 ${artistSize}px ${fontFamily}`;
         ctx.fillStyle = '#fbbf24';
         const artistY = titleStr ? baseTextY + Math.round(w * 0.034) : baseTextY;
         ctx.fillText(artistStr, w / 2, artistY);
@@ -3066,9 +3232,14 @@
       ctx.restore();
     }
 
-    // Layer 4: Symmetrical Wave
+    // Layer 4: 7 Customizable Wave Styles
     const c1 = document.getElementById('waveColor1').value;
     const c2 = document.getElementById('waveColor2').value;
+    const strokeW = getNumVal('waveThickness', 3);
+    const glowBlur = getNumVal('waveGlow', 14);
+    const fillAlpha = getNumVal('waveFillOpacity', 45) / 100;
+    const edgeMarginPx = (getNumVal('waveOffset', 0) / 100) * h;
+
     const halfSpectrum = buildShapedHalfSpectrum(freqBins);
     const numPoints = halfSpectrum.length;
     const halfW = w / 2;
@@ -3076,8 +3247,52 @@
 
     ctx.save();
     ctx.shadowColor = c1;
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = glowBlur;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
+    // STYLE 4: CIRCULAR / HALO RING WAVE
+    if (waveStyle === 'circular') {
+      const cx = w / 2;
+      const cy = h * logoYRatio;
+      const baseRadius = Math.min(w, h) * (logoSizeRatio * 0.56 + 0.06);
+      const maxPulse = Math.min(w, h) * 0.14;
+
+      // Full 360 symmetrical ring
+      const totalRingPts = numPoints * 2;
+      ctx.beginPath();
+      for (let i = 0; i <= totalRingPts; i++) {
+        const specIdx = i < numPoints ? i : (totalRingPts - 1 - Math.min(totalRingPts - 1, i));
+        const angle = (i / totalRingPts) * Math.PI * 2 - Math.PI / 2;
+        const r = baseRadius + halfSpectrum[specIdx] * maxPulse;
+        const px = cx + Math.cos(angle) * r;
+        const py = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      if (fillAlpha > 0) {
+        ctx.fillStyle = hexToRgba(c2, fillAlpha * 0.45);
+        ctx.fill();
+      }
+      ctx.lineWidth = strokeW;
+      ctx.strokeStyle = c1;
+      ctx.stroke();
+
+      // Inner accent ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseRadius * 0.94, 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(1, strokeW * 0.5);
+      ctx.strokeStyle = hexToRgba(c2, 0.7);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    // STYLE 2: MIRROR BARS
     if (waveStyle === 'bars') {
       const barStep = halfW / numPoints;
       const barW = Math.max(1.5, barStep * 0.62);
@@ -3089,17 +3304,19 @@
         const xLeft = halfW - offset - barStep + (barStep - barW) / 2;
 
         if (waveFlip === 'bottom') {
-          const g = ctx.createLinearGradient(0, h - amp, 0, h);
+          const base = h - edgeMarginPx;
+          const g = ctx.createLinearGradient(0, base - amp, 0, base);
           g.addColorStop(0, c1); g.addColorStop(1, c2);
           ctx.fillStyle = g;
-          ctx.fillRect(xRight, h - amp, barW, amp);
-          ctx.fillRect(xLeft, h - amp, barW, amp);
+          ctx.fillRect(xRight, base - amp, barW, amp);
+          ctx.fillRect(xLeft, base - amp, barW, amp);
         } else if (waveFlip === 'top') {
-          const g = ctx.createLinearGradient(0, 0, 0, amp);
+          const base = edgeMarginPx;
+          const g = ctx.createLinearGradient(0, base, 0, base + amp);
           g.addColorStop(0, c2); g.addColorStop(1, c1);
           ctx.fillStyle = g;
-          ctx.fillRect(xRight, 0, barW, amp);
-          ctx.fillRect(xLeft, 0, barW, amp);
+          ctx.fillRect(xRight, base, barW, amp);
+          ctx.fillRect(xLeft, base, barW, amp);
         } else {
           const cy = h / 2;
           const g = ctx.createLinearGradient(0, cy - amp, 0, cy + amp);
@@ -3109,90 +3326,124 @@
           ctx.fillRect(xLeft, cy - amp, barW, amp * 2);
         }
       }
-    } else {
-      const drawSymWave = (scaleMult, fillAlpha, strokeCol, lineW) => {
-        if (waveFlip === 'center') {
-          const cy = h / 2;
-          ctx.beginPath();
-          for (let i = numPoints - 1; i >= 0; i--) {
-            const x = halfW - ((i + 0.5) / numPoints) * halfW;
-            const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
-            if (i === numPoints - 1) ctx.moveTo(0, cy - amp);
-            ctx.lineTo(x, cy - amp);
-          }
-          for (let i = 0; i < numPoints; i++) {
-            const x = halfW + ((i + 0.5) / numPoints) * halfW;
-            const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
-            ctx.lineTo(x, cy - amp);
-          }
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    // Helper for Linear Symmetrical Styles (Smooth, Dual, Neon, Mountain Peaks, Particle Dots)
+    const buildSymPoints = (scaleMult, baseY, dir) => {
+      const pts = [];
+      for (let i = numPoints - 1; i >= 0; i--) {
+        const x = halfW - ((i + 0.5) / numPoints) * halfW;
+        const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
+        pts.push({ x, y: baseY + dir * amp, amp });
+      }
+      for (let i = 0; i < numPoints; i++) {
+        const x = halfW + ((i + 0.5) / numPoints) * halfW;
+        const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
+        pts.push({ x, y: baseY + dir * amp, amp });
+      }
+      return pts;
+    };
+
+    const drawSingleWaveLayer = (scaleMult, layerFillAlpha, strokeCol, lineW, closeToBase = true) => {
+      if (waveFlip === 'center') {
+        const cy = h / 2;
+        const topPts = buildSymPoints(scaleMult, cy, -1);
+        const botPts = buildSymPoints(scaleMult, cy, 1).reverse();
+
+        ctx.beginPath();
+        traceWavePathPoints(ctx, topPts);
+        if (closeToBase) {
           ctx.lineTo(w, cy);
-          for (let i = numPoints - 1; i >= 0; i--) {
-            const x = halfW + ((i + 0.5) / numPoints) * halfW;
-            const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
-            ctx.lineTo(x, cy + amp);
-          }
-          for (let i = 0; i < numPoints; i++) {
-            const x = halfW - ((i + 0.5) / numPoints) * halfW;
-            const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
-            ctx.lineTo(x, cy + amp);
-          }
+          traceWavePathPoints(ctx, botPts);
           ctx.lineTo(0, cy);
           ctx.closePath();
 
-          const g = ctx.createLinearGradient(0, cy - maxWaveH, 0, cy + maxWaveH);
-          g.addColorStop(0, hexToRgba(strokeCol, fillAlpha));
-          g.addColorStop(0.5, hexToRgba(c2, 0.15));
-          g.addColorStop(1, hexToRgba(strokeCol, fillAlpha));
-          ctx.fillStyle = g;
-          ctx.fill();
-          ctx.lineWidth = lineW;
-          ctx.strokeStyle = strokeCol;
-          ctx.stroke();
-          return;
+          if (layerFillAlpha > 0) {
+            const g = ctx.createLinearGradient(0, cy - maxWaveH, 0, cy + maxWaveH);
+            g.addColorStop(0, hexToRgba(strokeCol, layerFillAlpha));
+            g.addColorStop(0.5, hexToRgba(c2, layerFillAlpha * 0.25));
+            g.addColorStop(1, hexToRgba(strokeCol, layerFillAlpha));
+            ctx.fillStyle = g;
+            ctx.fill();
+          }
         }
-
-        const isTop = (waveFlip === 'top');
-        const baseY = isTop ? 0 : h;
-        const dir = isTop ? 1 : -1;
-
-        ctx.beginPath();
-        ctx.moveTo(0, baseY);
-
-        for (let i = numPoints - 1; i >= 0; i--) {
-          const x = halfW - ((i + 0.5) / numPoints) * halfW;
-          const amp = Math.max(3, halfSpectrum[i] * maxWaveH * scaleMult);
-          ctx.lineTo(x, baseY + dir * amp);
-        }
-
-        for (let i = 0; i < numPoints; i++) {
-          const x = halfW + ((i + 0.5) / numPoints) * halfW;
-          const amp = Math.max(3, halfSpectrum[i] * maxWaveH * scaleMult);
-          ctx.lineTo(x, baseY + dir * amp);
-        }
-
-        ctx.lineTo(w, baseY);
-        ctx.closePath();
-
-        const waveGrad = isTop
-          ? ctx.createLinearGradient(0, 0, 0, maxWaveH)
-          : ctx.createLinearGradient(0, h - maxWaveH, 0, h);
-        waveGrad.addColorStop(isTop ? 1 : 0, hexToRgba(strokeCol, fillAlpha));
-        waveGrad.addColorStop(isTop ? 0 : 1, hexToRgba(c2, 0.14));
-
-        ctx.fillStyle = waveGrad;
-        ctx.fill();
-
         ctx.lineWidth = lineW;
         ctx.strokeStyle = strokeCol;
         ctx.stroke();
-      };
 
-      if (waveStyle === 'dual') {
-        drawSymWave(1.14, 0.25, c2, 2);
-        drawSymWave(0.88, 0.55, c1, 3);
-      } else {
-        drawSymWave(1.0, 0.5, c1, 3);
+        if (!closeToBase) {
+          ctx.beginPath();
+          traceWavePathPoints(ctx, botPts);
+          ctx.stroke();
+        }
+        return topPts;
       }
+
+      const isTop = (waveFlip === 'top');
+      const baseY = isTop ? edgeMarginPx : (h - edgeMarginPx);
+      const dir = isTop ? 1 : -1;
+      const pts = buildSymPoints(scaleMult, baseY, dir);
+
+      ctx.beginPath();
+      if (closeToBase) {
+        ctx.moveTo(0, baseY);
+        traceWavePathPoints(ctx, pts);
+        ctx.lineTo(w, baseY);
+        ctx.closePath();
+
+        if (layerFillAlpha > 0) {
+          const waveGrad = isTop
+            ? ctx.createLinearGradient(0, baseY, 0, baseY + maxWaveH)
+            : ctx.createLinearGradient(0, baseY - maxWaveH, 0, baseY);
+          waveGrad.addColorStop(isTop ? 1 : 0, hexToRgba(strokeCol, layerFillAlpha));
+          waveGrad.addColorStop(isTop ? 0 : 1, hexToRgba(c2, layerFillAlpha * 0.25));
+          ctx.fillStyle = waveGrad;
+          ctx.fill();
+        }
+      } else {
+        traceWavePathPoints(ctx, pts);
+      }
+
+      ctx.lineWidth = lineW;
+      ctx.strokeStyle = strokeCol;
+      ctx.stroke();
+      return pts;
+    };
+
+    if (waveStyle === 'neon') {
+      // STYLE 5: NEON ELECTRIC LINE (Pure glowing lines, no solid fill)
+      drawSingleWaveLayer(1.0, 0, c2, strokeW + 2.5, false);
+      drawSingleWaveLayer(0.96, 0, c1, Math.max(1.5, strokeW * 0.7), false);
+    } else if (waveStyle === 'peaks') {
+      // STYLE 6: 3D MOUNTAIN PEAKS (3 layered depth waves)
+      drawSingleWaveLayer(1.22, fillAlpha * 0.45, c2, Math.max(1, strokeW * 0.6), true);
+      drawSingleWaveLayer(0.95, fillAlpha * 0.75, c1, strokeW, true);
+      drawSingleWaveLayer(0.65, fillAlpha * 0.95, '#ffffff', Math.max(1, strokeW * 0.5), true);
+    } else if (waveStyle === 'dual') {
+      // STYLE 3: DUAL GLOW WAVE
+      drawSingleWaveLayer(1.15, fillAlpha * 0.5, c2, Math.max(1.5, strokeW * 0.75), true);
+      drawSingleWaveLayer(0.90, fillAlpha, c1, strokeW, true);
+    } else if (waveStyle === 'particles') {
+      // STYLE 7: FLOATING PARTICLE DOTS + WAVE
+      const pts = drawSingleWaveLayer(0.92, fillAlpha * 0.85, c1, strokeW, true);
+      const isTop = (waveFlip === 'top');
+      const dir = isTop ? 1 : -1;
+      for (let i = 0; i < pts.length; i += 2) {
+        const p = pts[i];
+        const floatDist = 8 + (p.amp * 0.35) + Math.sin(timeSec * 5 + i) * 5;
+        const dotY = p.y + dir * floatDist;
+        const radius = Math.max(1.8, (p.amp / maxWaveH) * 4.5);
+        ctx.beginPath();
+        ctx.arc(p.x, dotY, radius, 0, Math.PI * 2);
+        ctx.fillStyle = (i % 4 === 0) ? c2 : c1;
+        ctx.fill();
+      }
+    } else {
+      // STYLE 1: SMOOTH SYMMETRICAL WAVE
+      drawSingleWaveLayer(1.0, fillAlpha, c1, strokeW, true);
     }
 
     ctx.restore();
@@ -3373,7 +3624,7 @@
 
         const tSec = f / fps;
         const bins = computeFrameSpectrum(leftData, rightData, sampleRate, tSec, 48);
-        renderVisualizerFrame(offCtx, w, h, bins);
+        renderVisualizerFrame(offCtx, w, h, bins, tSec);
 
         const frame = new VideoFrame(offCanvas, { timestamp: Math.round(tSec * 1_000_000) });
         videoEncoder.encode(frame, { keyFrame: f % 60 === 0 });
@@ -3600,7 +3851,6 @@
 
     renderPresetsBar();
 
-    // Auto-apply Default Startup Preset if configured
     if (settings.defaultPreset) {
       const allPresets = [...BUILTIN_PRESETS, ...getSavedPresets()];
       const found = allPresets.find(p => p.name === settings.defaultPreset);
