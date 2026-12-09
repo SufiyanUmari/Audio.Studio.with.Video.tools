@@ -271,7 +271,7 @@
 
     .master-vol label { font-size: 0.7rem; color: var(--text-muted); }
 
-    /* --- PRESETS RIBBON --- */
+    /* --- SEPARATE PRESETS RIBBON (AUDIO vs VIDEO) --- */
     .presets-bar {
       background: #13161c;
       border-bottom: 1px solid var(--border);
@@ -305,6 +305,12 @@
       border-color: var(--gold);
       background: rgba(245, 158, 11, 0.16);
       color: var(--gold);
+    }
+
+    .preset-chip.active-video-preset {
+      border-color: var(--purple);
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
     }
 
     .preset-chip .default-star {
@@ -346,6 +352,7 @@
       background: #08090d;
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       flex-shrink: 0;
@@ -361,6 +368,25 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.75);
       background: #0b0d13;
     }
+
+    canvas#vizPreviewCanvas.picking-mode {
+      cursor: crosshair;
+      outline: 2px dashed var(--gold);
+    }
+
+    .pick-banner {
+      display: none;
+      margin-top: 5px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .pick-banner.open { display: block; }
 
     /* --- CENTER WORKSPACE --- */
     .workspace {
@@ -671,6 +697,61 @@
       color: #fff;
     }
 
+    /* Multi-Way Color Picker Card */
+    .color-picker-card {
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .color-tools-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #090a0d;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hex-input {
+      width: 82px;
+      background: #090a0d;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 5px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      text-transform: uppercase;
+    }
+
+    .swatches-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .swatch-dot:active { transform: scale(0.9); }
+
     .grid-2col {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -685,15 +766,6 @@
       padding: 8px 10px;
       border-radius: 8px;
       font-size: 0.8rem;
-    }
-
-    input[type="color"] {
-      width: 100%;
-      height: 32px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      background: #090a0d;
-      cursor: pointer;
     }
 
     .preview-box {
@@ -862,7 +934,8 @@
 
   <!-- Hidden File Inputs -->
   <input type="file" id="audioFileInput" accept="audio/*" style="display:none" />
-  <input type="file" id="presetImportInput" accept=".json,application/json" style="display:none" />
+  <input type="file" id="audioPresetImportInput" accept=".json,application/json" style="display:none" />
+  <input type="file" id="videoPresetImportInput" accept=".json,application/json" style="display:none" />
   <input type="file" id="bgImageInput" accept="image/*" style="display:none" />
   <input type="file" id="logoImageInput" accept="image/*" style="display:none" />
 
@@ -922,12 +995,13 @@
     </div>
   </div>
 
-  <!-- PRESETS & DEVICE EXPORT/IMPORT BAR -->
+  <!-- DYNAMIC PRESETS RIBBON (SWITCHES AUTOMATICALLY BETWEEN AUDIO PRESETS & VIDEO PRESETS!) -->
   <div class="presets-bar" id="presetsBar"></div>
 
   <!-- STICKY LIVE VIDEO PREVIEW -->
   <div class="sticky-video-stage" id="stickyVideoStage">
     <canvas id="vizPreviewCanvas" width="640" height="360"></canvas>
+    <div class="pick-banner" id="pickBanner">💉 Tap anywhere on the preview image above to pick its color!</div>
   </div>
 
   <!-- CENTER WORKSPACE -->
@@ -1259,10 +1333,10 @@
 
     <!-- ================= VIDEO STUDIO PANELS ================= -->
 
-    <!-- V1. 7 WAVE STYLES, APPEARANCE & LAYOUT PANEL -->
+    <!-- V1. 7 WAVE STYLES, MULTI-COLOR PICKER & POSITION PANEL -->
     <div class="panel-card" id="panel-v-wave">
       <div class="panel-header">
-        <span class="panel-title">🌊 Wave Styles & Custom Appearance</span>
+        <span class="panel-title">🌊 Wave Styles, Colors & Position</span>
       </div>
 
       <div class="control-label"><span>Choose Wave Style (7 Styles)</span></div>
@@ -1276,11 +1350,24 @@
         <button type="button" class="style-chip" id="style-particles" onclick="setWaveStyle('particles')" style="grid-column: span 2;">🌟 Floating Particle Dots + Wave</button>
       </div>
 
-      <div class="control-label"><span>🔄 Flip Wave Direction</span></div>
+      <!-- Free Vertical Position Slider (0% Top -> 50% Center -> 100% Bottom) -->
+      <div class="control-group">
+        <div class="control-label">
+          <span>📍 Wave Vertical Position (0% Top — 50% Mid — 100% Bottom)</span>
+          <span class="control-val gold" id="wavePosYVal">100%</span>
+        </div>
+        <div class="slider-stepper-row">
+          <button type="button" class="step-btn" onclick="stepSlider('wavePosY', -5)">−</button>
+          <input type="range" class="gold-slider" id="wavePosY" min="0" max="100" step="1" value="100" />
+          <button type="button" class="step-btn" onclick="stepSlider('wavePosY', 5)">+</button>
+        </div>
+      </div>
+
+      <div class="control-label"><span>🔄 Wave Growth Direction</span></div>
       <div class="seg-group">
-        <button class="seg-btn active gold" id="flipBottom" onclick="setWaveFlip('bottom')">⬆️ Bottom-Up</button>
-        <button class="seg-btn" id="flipTop" onclick="setWaveFlip('top')">⬇️ Top-Down (Flipped)</button>
-        <button class="seg-btn" id="flipCenter" onclick="setWaveFlip('center')">↕️ Center Mirror</button>
+        <button class="seg-btn active gold" id="flipBottom" onclick="setWaveFlip('bottom')">⬆️ Upward</button>
+        <button class="seg-btn" id="flipTop" onclick="setWaveFlip('top')">⬇️ Downward (Flipped)</button>
+        <button class="seg-btn" id="flipCenter" onclick="setWaveFlip('center')">↕️ Both (Mirror)</button>
       </div>
 
       <div class="control-label"><span>📍 Treble & Bass Position</span></div>
@@ -1296,19 +1383,29 @@
         <button class="seg-btn" id="rep3" onclick="setWaveRepeat(3)">3x Repeat</button>
       </div>
 
-      <div class="grid-2col" style="margin-bottom: 10px;">
-        <div>
-          <div class="control-label"><span>Primary Wave Color</span></div>
+      <!-- Multi-Way Primary & Secondary Color Pickers (Wheel + EyeDropper + Swatches + Hex) -->
+      <div class="color-picker-card">
+        <div class="control-label"><span>🎨 Primary Wave Color</span></div>
+        <div class="color-tools-row">
           <input type="color" id="waveColor1" value="#f59e0b" />
+          <input type="text" id="waveColor1Hex" class="hex-input" value="#F59E0B" maxlength="7" />
+          <button type="button" class="btn btn-gold" style="padding:5px 8px; font-size:0.72rem; flex:1;" onclick="activateColorPicker(1)">💉 Pick from Image</button>
         </div>
-        <div>
-          <div class="control-label"><span>Secondary / Glow Color</span></div>
+        <div class="swatches-row" id="swatches1"></div>
+      </div>
+
+      <div class="color-picker-card">
+        <div class="control-label"><span>✨ Secondary / Glow Color</span></div>
+        <div class="color-tools-row">
           <input type="color" id="waveColor2" value="#3b82f6" />
+          <input type="text" id="waveColor2Hex" class="hex-input" value="#3B82F6" maxlength="7" />
+          <button type="button" class="btn btn-primary" style="padding:5px 8px; font-size:0.72rem; flex:1;" onclick="activateColorPicker(2)">💉 Pick from Image</button>
         </div>
+        <div class="swatches-row" id="swatches2"></div>
       </div>
 
       <div class="sub-section-box">
-        <div class="sub-section-title"><span>🎨 Custom Wave Styling</span></div>
+        <div class="sub-section-title"><span>✨ Custom Wave Styling</span></div>
 
         <div class="control-group">
           <div class="control-label">
@@ -1346,88 +1443,121 @@
           </div>
         </div>
 
-        <div class="control-group">
-          <div class="control-label">
-            <span>Wave Edge Offset (Move Up/Down)</span>
-            <span class="control-val" id="waveOffsetVal">0%</span>
-          </div>
-          <div class="slider-stepper-row">
-            <button type="button" class="step-btn" onclick="stepSlider('waveOffset', -2)">−</button>
-            <input type="range" id="waveOffset" min="0" max="35" step="1" value="0" />
-            <button type="button" class="step-btn" onclick="stepSlider('waveOffset', 2)">+</button>
-          </div>
-        </div>
-
         <div class="control-group" style="margin-bottom: 0;">
           <div class="control-label">
             <span>Curve Smoothness (Silky vs Sharp)</span>
-            <span class="control-val gold" id="waveSmoothnessVal">60%</span>
+            <span class="control-val gold" id="waveSmoothnessVal">65%</span>
           </div>
           <div class="slider-stepper-row">
             <button type="button" class="step-btn" onclick="stepSlider('waveSmoothness', -10)">−</button>
-            <input type="range" class="gold-slider" id="waveSmoothness" min="0" max="100" step="10" value="60" />
+            <input type="range" class="gold-slider" id="waveSmoothness" min="0" max="100" step="10" value="65" />
             <button type="button" class="step-btn" onclick="stepSlider('waveSmoothness', 10)">+</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- V2. BAND HEIGHTS, NOISE GATE & SENSITIVITY PANEL -->
+    <!-- V2. BAND HEIGHTS, SEPARATE GATES & SMOOTH TRANSITION BLEND PANEL -->
     <div class="panel-card" id="panel-v-bands">
       <div class="panel-header">
-        <span class="panel-title">🎚️ Frequency Heights, Gate & Sensitivity</span>
+        <span class="panel-title">🎚️ Frequency Heights, Gates & Blend</span>
       </div>
 
-      <!-- Visualizer Noise Gate / Threshold -->
+      <!-- Smooth Cross-Band Blending -->
       <div class="control-group">
         <div class="control-label">
-          <span>🚪 Visualizer Gate (Ignore Low Volume Below)</span>
-          <span class="control-val purple" id="vizGateVal">12%</span>
+          <span>🔗 Smooth Band Transition (No Sudden Steps)</span>
+          <span class="control-val purple" id="bandBlendVal">80%</span>
         </div>
         <div class="slider-stepper-row">
-          <button type="button" class="step-btn" onclick="stepSlider('vizGate', -2)">−</button>
-          <input type="range" class="purple-slider" id="vizGate" min="0" max="80" step="1" value="12" />
-          <button type="button" class="step-btn" onclick="stepSlider('vizGate', 2)">+</button>
+          <button type="button" class="step-btn" onclick="stepSlider('bandBlend', -10)">−</button>
+          <input type="range" class="purple-slider" id="bandBlend" min="0" max="100" step="5" value="80" />
+          <button type="button" class="step-btn" onclick="stepSlider('bandBlend', 10)">+</button>
         </div>
       </div>
 
-      <div class="control-group">
-        <div class="control-label">
-          <span>🔈 Bass Height (Low Frequencies)</span>
-          <span class="control-val gold" id="bassHeightVal">100%</span>
+      <!-- BASS CONTROLS (HEIGHT + GATE) -->
+      <div class="sub-section-box">
+        <div class="sub-section-title"><span>🔈 Low Frequencies (Bass)</span></div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Bass Height</span>
+            <span class="control-val gold" id="bassHeightVal">100%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('bassHeight', -5)">−</button>
+            <input type="range" class="gold-slider" id="bassHeight" min="0" max="250" step="1" value="100" />
+            <button type="button" class="step-btn" onclick="stepSlider('bassHeight', 5)">+</button>
+          </div>
         </div>
-        <div class="slider-stepper-row">
-          <button type="button" class="step-btn" onclick="stepSlider('bassHeight', -5)">−</button>
-          <input type="range" class="gold-slider" id="bassHeight" min="0" max="250" step="1" value="100" />
-          <button type="button" class="step-btn" onclick="stepSlider('bassHeight', 5)">+</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <div class="control-label">
-          <span>🎙️ Mid Height (Vocal Frequencies)</span>
-          <span class="control-val green" id="midHeightVal">100%</span>
-        </div>
-        <div class="slider-stepper-row">
-          <button type="button" class="step-btn" onclick="stepSlider('midHeight', -5)">−</button>
-          <input type="range" class="green-slider" id="midHeight" min="0" max="250" step="1" value="100" />
-          <button type="button" class="step-btn" onclick="stepSlider('midHeight', 5)">+</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <div class="control-label">
-          <span>✨ Treble Height (High Frequencies)</span>
-          <span class="control-val" id="trebleHeightVal">100%</span>
-        </div>
-        <div class="slider-stepper-row">
-          <button type="button" class="step-btn" onclick="stepSlider('trebleHeight', -5)">−</button>
-          <input type="range" id="trebleHeight" min="0" max="250" step="1" value="100" />
-          <button type="button" class="step-btn" onclick="stepSlider('trebleHeight', 5)">+</button>
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-label">
+            <span>🚪 Bass Gate (Min Volume Threshold)</span>
+            <span class="control-val purple" id="bassGateVal">12%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('bassGate', -2)">−</button>
+            <input type="range" class="purple-slider" id="bassGate" min="0" max="80" step="1" value="12" />
+            <button type="button" class="step-btn" onclick="stepSlider('bassGate', 2)">+</button>
+          </div>
         </div>
       </div>
 
-      <div class="control-group" style="margin-bottom: 0;">
+      <!-- MID CONTROLS (HEIGHT + GATE) -->
+      <div class="sub-section-box">
+        <div class="sub-section-title"><span>🎙️ Mid Frequencies (Vocals)</span></div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Mid Height</span>
+            <span class="control-val green" id="midHeightVal">100%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('midHeight', -5)">−</button>
+            <input type="range" class="green-slider" id="midHeight" min="0" max="250" step="1" value="100" />
+            <button type="button" class="step-btn" onclick="stepSlider('midHeight', 5)">+</button>
+          </div>
+        </div>
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-label">
+            <span>🚪 Mid Gate (Min Volume Threshold)</span>
+            <span class="control-val purple" id="midGateVal">10%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('midGate', -2)">−</button>
+            <input type="range" class="purple-slider" id="midGate" min="0" max="80" step="1" value="10" />
+            <button type="button" class="step-btn" onclick="stepSlider('midGate', 2)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TREBLE CONTROLS (HEIGHT + GATE) -->
+      <div class="sub-section-box">
+        <div class="sub-section-title"><span>✨ High Frequencies (Treble)</span></div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Treble Height</span>
+            <span class="control-val" id="trebleHeightVal">100%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('trebleHeight', -5)">−</button>
+            <input type="range" id="trebleHeight" min="0" max="250" step="1" value="100" />
+            <button type="button" class="step-btn" onclick="stepSlider('trebleHeight', 5)">+</button>
+          </div>
+        </div>
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-label">
+            <span>🚪 Treble Gate (Min Volume Threshold)</span>
+            <span class="control-val purple" id="trebleGateVal">12%</span>
+          </div>
+          <div class="slider-stepper-row">
+            <button type="button" class="step-btn" onclick="stepSlider('trebleGate', -2)">−</button>
+            <input type="range" class="purple-slider" id="trebleGate" min="0" max="80" step="1" value="12" />
+            <button type="button" class="step-btn" onclick="stepSlider('trebleGate', 2)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group" style="margin-top: 10px; margin-bottom: 0;">
         <div class="control-label">
           <span>⚡ Overall Sensitivity (Master Reactivity)</span>
           <span class="control-val gold" id="waveSensVal">120%</span>
@@ -1537,7 +1667,7 @@
           </div>
           <div>
             <div class="control-label"><span>Title Color</span></div>
-            <input type="color" id="vizTitleColor" value="#ffffff" />
+            <input type="color" id="vizTitleColor" value="#ffffff" style="width:100%;" />
           </div>
         </div>
       </div>
@@ -1643,8 +1773,13 @@
       </div>
 
       <div class="control-group">
-        <div class="control-label"><span>Default Startup Preset</span></div>
+        <div class="control-label"><span>Default Startup Audio Preset</span></div>
         <select id="defaultPresetSelect" class="text-input"></select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label"><span>Default Startup Video Preset</span></div>
+        <select id="defaultVideoPresetSelect" class="text-input"></select>
       </div>
 
       <button class="btn btn-green" id="saveSettingsBtn" style="width:100%; padding:10px; font-size:0.86rem; margin-top:4px;">
@@ -1659,7 +1794,7 @@
   const EQ_LABELS = ['60Hz', '170Hz', '350Hz', '1kHz', '3.5kHz', '8kHz', '14kHz'];
   let eqGains = [0, 0, 0, 0, 0, 0, 0];
 
-  let studioMode = 'audio';
+  let studioMode = 'audio'; // 'audio' | 'video'
   let audioCtx = null;
   let audioBuffer = null;
   let baseAudioName = "Processed_Audio";
@@ -1674,7 +1809,8 @@
   let exportFormat = 'mp3_320';
   let activeAudioPanel = 'reverb';
   let activeVideoPanel = 'v-wave';
-  let activePresetName = null;
+  let activeAudioPresetName = null;
+  let activeVideoPresetName = null;
 
   // Global Touch Selection Range
   let trimEnabled = false;
@@ -1704,6 +1840,7 @@
   let waveRepeat = 1;
   let bgImageObj = null;
   let logoImageObj = null;
+  let pickingColorSlot = null; // 1 or 2 when picking color from canvas
 
   // --- STUDIO SETTINGS ---
   function getStudioSettings() {
@@ -1718,8 +1855,8 @@
     localStorage.setItem('vocal3d_studio_settings', JSON.stringify(obj));
   }
 
-  // --- 8 BUILT-IN STUDIO PRESETS (AUDIO + VISUALIZER) ---
-  const BUILTIN_PRESETS = [
+  // --- SEPARATE AUDIO PRESETS (6 BUILT-IN + USER SAVED) ---
+  const BUILTIN_AUDIO_PRESETS = [
     {
       name: "✨ Soothing High Reverb",
       builtin: true,
@@ -1744,13 +1881,7 @@
       echoTargetFreq: 1800,
       echoTargetGain: 2.5,
       echoLowCut: 220,
-      echoMix: 20,
-      viz: {
-        waveStyle: 'smooth', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        vizGate: 12, bassHeight: 110, midHeight: 105, trebleHeight: 95, waveSens: 125,
-        waveColor1: '#f59e0b', waveColor2: '#3b82f6',
-        waveThickness: 3, waveGlow: 14, waveFillOpacity: 45, waveOffset: 0, waveSmoothness: 60
-      }
+      echoMix: 20
     },
     {
       name: "🕌 Grand 3D Hall",
@@ -1776,16 +1907,10 @@
       echoTargetFreq: 1600,
       echoTargetGain: 2.0,
       echoLowCut: 250,
-      echoMix: 18,
-      viz: {
-        waveStyle: 'peaks', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        vizGate: 14, bassHeight: 125, midHeight: 110, trebleHeight: 100, waveSens: 130,
-        waveColor1: '#10b981', waveColor2: '#f59e0b',
-        waveThickness: 2.5, waveGlow: 16, waveFillOpacity: 50, waveOffset: 0, waveSmoothness: 70
-      }
+      echoMix: 18
     },
     {
-      name: "⭕ Halo Ring Recitation",
+      name: "🎙️ Velvet Vocal & Glow",
       builtin: true,
       eqOn: true,
       eq: [-1.5, 2, -1, 1.5, 3.5, 2, 1.5],
@@ -1808,16 +1933,10 @@
       echoTargetFreq: 2000,
       echoTargetGain: 1.5,
       echoLowCut: 200,
-      echoMix: 15,
-      viz: {
-        waveStyle: 'circular', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        vizGate: 10, bassHeight: 115, midHeight: 115, trebleHeight: 95, waveSens: 120,
-        waveColor1: '#f59e0b', waveColor2: '#a855f7',
-        waveThickness: 3, waveGlow: 18, waveFillOpacity: 35, waveOffset: 0, waveSmoothness: 60
-      }
+      echoMix: 15
     },
     {
-      name: "🌟 Golden Mehfil Glow",
+      name: "🌟 Golden Mehfil Echo",
       builtin: true,
       eqOn: true,
       eq: [-1, 2.5, -1, 1.5, 3.5, 3, 2],
@@ -1840,48 +1959,10 @@
       echoTargetFreq: 2100,
       echoTargetGain: 2.0,
       echoLowCut: 220,
-      echoMix: 16,
-      viz: {
-        waveStyle: 'particles', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        vizGate: 12, bassHeight: 115, midHeight: 110, trebleHeight: 105, waveSens: 125,
-        waveColor1: '#fbbf24', waveColor2: '#ef4444',
-        waveThickness: 2.5, waveGlow: 18, waveFillOpacity: 40, waveOffset: 2, waveSmoothness: 70
-      }
+      echoMix: 16
     },
     {
-      name: "⚡ Neon Night Kalam",
-      builtin: true,
-      eqOn: true,
-      eq: [-2.5, 1, -2, 2, 4, 3.5, 3],
-      comp: 52,
-      revOn: true,
-      hallWidth: 88,
-      spatialWidth: 160,
-      decay: 3.2,
-      predelay: 45,
-      revMix: 40,
-      revTargetFreq: 2800,
-      revTargetGain: 3.5,
-      revLowCut: 170,
-      revHighCut: 6200,
-      echoOn: true,
-      echoMode: 'pingpong',
-      echoTime: 400,
-      echoFeedback: 35,
-      echoTone: 3400,
-      echoTargetFreq: 2400,
-      echoTargetGain: 3.0,
-      echoLowCut: 240,
-      echoMix: 24,
-      viz: {
-        waveStyle: 'neon', waveFlip: 'center', treblePosition: 'center', waveRepeat: 2,
-        vizGate: 15, bassHeight: 105, midHeight: 120, trebleHeight: 115, waveSens: 135,
-        waveColor1: '#38bdf8', waveColor2: '#a855f7',
-        waveThickness: 3, waveGlow: 22, waveFillOpacity: 0, waveOffset: 0, waveSmoothness: 50
-      }
-    },
-    {
-      name: "🎙️ Studio Podcast & Speech",
+      name: "🎯 Crystal Speech / Podcast",
       builtin: true,
       eqOn: true,
       eq: [-4, -1.5, -2.5, 2.5, 5, 3.5, 2],
@@ -1904,16 +1985,10 @@
       echoTargetFreq: 2000,
       echoTargetGain: 0,
       echoLowCut: 250,
-      echoMix: 10,
-      viz: {
-        waveStyle: 'bars', waveFlip: 'center', treblePosition: 'sides', waveRepeat: 1,
-        vizGate: 18, bassHeight: 95, midHeight: 125, trebleHeight: 90, waveSens: 120,
-        waveColor1: '#3b82f6', waveColor2: '#10b981',
-        waveThickness: 3, waveGlow: 10, waveFillOpacity: 60, waveOffset: 0, waveSmoothness: 40
-      }
+      echoMix: 10
     },
     {
-      name: "🎧 Deep Bass & Echo",
+      name: "🎧 Deep Bass & Ping-Pong",
       builtin: true,
       eqOn: true,
       eq: [3.5, 2.5, -2, 1, 2.5, 2, 1.5],
@@ -1936,113 +2011,186 @@
       echoTargetFreq: 1500,
       echoTargetGain: 2.5,
       echoLowCut: 180,
-      echoMix: 25,
-      viz: {
-        waveStyle: 'dual', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        vizGate: 12, bassHeight: 145, midHeight: 100, trebleHeight: 90, waveSens: 130,
-        waveColor1: '#ef4444', waveColor2: '#f59e0b',
-        waveThickness: 3.5, waveGlow: 18, waveFillOpacity: 50, waveOffset: 0, waveSmoothness: 60
-      }
-    },
-    {
-      name: "🎯 Dry & Clean Vocal",
-      builtin: true,
-      eqOn: true,
-      eq: [-3, -1, -1.5, 2, 4, 3, 2],
-      comp: 50,
-      revOn: false,
-      hallWidth: 50,
-      spatialWidth: 105,
-      decay: 1.0,
-      predelay: 10,
-      revMix: 0,
-      revTargetFreq: 2500,
-      revTargetGain: 0,
-      revLowCut: 200,
-      revHighCut: 6000,
-      echoOn: false,
-      echoMode: 'classic',
-      echoTime: 250,
-      echoFeedback: 0,
-      echoTone: 3500,
-      echoTargetFreq: 2000,
-      echoTargetGain: 0,
-      echoLowCut: 200,
-      echoMix: 0,
-      viz: {
-        waveStyle: 'smooth', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        vizGate: 15, bassHeight: 100, midHeight: 115, trebleHeight: 100, waveSens: 115,
-        waveColor1: '#10b981', waveColor2: '#3b82f6',
-        waveThickness: 2.5, waveGlow: 10, waveFillOpacity: 40, waveOffset: 0, waveSmoothness: 60
-      }
+      echoMix: 25
     }
   ];
 
-  function getSavedPresets() {
-    try {
-      return JSON.parse(localStorage.getItem('vocal3d_user_presets') || '[]');
-    } catch (e) {
-      return [];
+  // --- SEPARATE VIDEO VISUALIZER PRESETS (8 BUILT-IN + USER SAVED) ---
+  const BUILTIN_VIDEO_PRESETS = [
+    {
+      name: "👑 Royal Gold Wave",
+      builtin: true,
+      waveStyle: 'smooth', wavePosY: 100, waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+      waveColor1: '#f59e0b', waveColor2: '#3b82f6',
+      waveThickness: 3, waveGlow: 16, waveFillOpacity: 50, waveSmoothness: 70,
+      bandBlend: 85, bassHeight: 115, bassGate: 12, midHeight: 105, midGate: 10, trebleHeight: 95, trebleGate: 12, waveSens: 125
+    },
+    {
+      name: "⭕ Halo Ring Spotlight",
+      builtin: true,
+      waveStyle: 'circular', wavePosY: 50, waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+      waveColor1: '#fbbf24', waveColor2: '#a855f7',
+      waveThickness: 3, waveGlow: 18, waveFillOpacity: 35, waveSmoothness: 65,
+      bandBlend: 80, bassHeight: 120, bassGate: 10, midHeight: 115, midGate: 10, trebleHeight: 95, trebleGate: 12, waveSens: 120
+    },
+    {
+      name: "🏔️ Emerald 3D Peaks",
+      builtin: true,
+      waveStyle: 'peaks', wavePosY: 100, waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+      waveColor1: '#10b981', waveColor2: '#f59e0b',
+      waveThickness: 2.5, waveGlow: 16, waveFillOpacity: 55, waveSmoothness: 75,
+      bandBlend: 90, bassHeight: 130, bassGate: 12, midHeight: 110, midGate: 10, trebleHeight: 100, trebleGate: 12, waveSens: 130
+    },
+    {
+      name: "🌟 Starlight Particles",
+      builtin: true,
+      waveStyle: 'particles', wavePosY: 96, waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+      waveColor1: '#fbbf24', waveColor2: '#38bdf8',
+      waveThickness: 2.5, waveGlow: 18, waveFillOpacity: 40, waveSmoothness: 70,
+      bandBlend: 85, bassHeight: 115, bassGate: 12, midHeight: 110, midGate: 10, trebleHeight: 105, trebleGate: 12, waveSens: 125
+    },
+    {
+      name: "⚡ Cyber Neon Center",
+      builtin: true,
+      waveStyle: 'neon', wavePosY: 50, waveFlip: 'center', treblePosition: 'center', waveRepeat: 2,
+      waveColor1: '#38bdf8', waveColor2: '#a855f7',
+      waveThickness: 3, waveGlow: 22, waveFillOpacity: 0, waveSmoothness: 60,
+      bandBlend: 80, bassHeight: 105, bassGate: 14, midHeight: 120, midGate: 12, trebleHeight: 115, trebleGate: 14, waveSens: 135
+    },
+    {
+      name: "📊 Studio Mirror Bars",
+      builtin: true,
+      waveStyle: 'bars', wavePosY: 50, waveFlip: 'center', treblePosition: 'sides', waveRepeat: 1,
+      waveColor1: '#3b82f6', waveColor2: '#10b981',
+      waveThickness: 3, waveGlow: 10, waveFillOpacity: 60, waveSmoothness: 40,
+      bandBlend: 75, bassHeight: 105, bassGate: 15, midHeight: 125, midGate: 12, trebleHeight: 95, trebleGate: 15, waveSens: 120
+    },
+    {
+      name: "⬇️ Ceiling Cascade (Flipped)",
+      builtin: true,
+      waveStyle: 'dual', wavePosY: 0, waveFlip: 'top', treblePosition: 'sides', waveRepeat: 1,
+      waveColor1: '#f43f5e', waveColor2: '#f59e0b',
+      waveThickness: 3, waveGlow: 16, waveFillOpacity: 45, waveSmoothness: 70,
+      bandBlend: 85, bassHeight: 120, bassGate: 12, midHeight: 110, midGate: 10, trebleHeight: 100, trebleGate: 12, waveSens: 125
+    },
+    {
+      name: "🤍 Minimal White Silk",
+      builtin: true,
+      waveStyle: 'neon', wavePosY: 85, waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+      waveColor1: '#ffffff', waveColor2: '#94a3b8',
+      waveThickness: 2.5, waveGlow: 12, waveFillOpacity: 15, waveSmoothness: 85,
+      bandBlend: 95, bassHeight: 100, bassGate: 14, midHeight: 115, midGate: 12, trebleHeight: 90, trebleGate: 14, waveSens: 115
     }
+  ];
+
+  function getSavedAudioPresets() {
+    try { return JSON.parse(localStorage.getItem('vocal3d_audio_presets_v2') || '[]'); } catch (e) { return []; }
   }
 
+  function getSavedVideoPresets() {
+    try { return JSON.parse(localStorage.getItem('vocal3d_video_presets_v2') || '[]'); } catch (e) { return []; }
+  }
+
+  // --- DYNAMIC PRESETS RIBBON RENDERER (AUDIO vs VIDEO) ---
   function renderPresetsBar() {
     const bar = document.getElementById('presetsBar');
     const settings = getStudioSettings();
-    const defaultName = settings.defaultPreset || "";
 
-    bar.innerHTML = `
-      <button class="save-preset-btn" onclick="saveCurrentPreset()">+ Save Preset</button>
-      <button class="device-preset-btn" onclick="exportPresetsToDevice()" title="Save presets file to device">💾 Export</button>
-      <button class="device-preset-btn" onclick="document.getElementById('presetImportInput').click()" title="Load presets file from device">📂 Import</button>
-    `;
+    if (studioMode === 'audio') {
+      const defAudio = settings.defaultPreset || "";
+      bar.innerHTML = `
+        <button class="save-preset-btn" onclick="saveCurrentAudioPreset()">+ Save Audio</button>
+        <button class="device-preset-btn" onclick="exportAudioPresetsToDevice()" title="Export Audio Presets">💾 Export</button>
+        <button class="device-preset-btn" onclick="document.getElementById('audioPresetImportInput').click()" title="Import Audio Presets">📂 Import</button>
+      `;
 
-    const allPresets = [...BUILTIN_PRESETS, ...getSavedPresets()];
-    allPresets.forEach((p) => {
-      const chip = document.createElement('div');
-      chip.className = 'preset-chip' + (activePresetName === p.name ? ' active-preset' : '');
+      const list = [...BUILTIN_AUDIO_PRESETS, ...getSavedAudioPresets()];
+      list.forEach((p) => {
+        const chip = document.createElement('div');
+        chip.className = 'preset-chip' + (activeAudioPresetName === p.name ? ' active-preset' : '');
 
-      const isDef = (defaultName === p.name);
-      const star = document.createElement('span');
-      star.className = 'default-star' + (isDef ? ' is-default' : '');
-      star.textContent = isDef ? '★' : '☆';
-      star.title = isDef ? 'Default Startup Preset' : 'Set as Default Startup Preset';
-      star.onclick = (e) => {
-        e.stopPropagation();
-        const st = getStudioSettings();
-        st.defaultPreset = isDef ? "" : p.name;
-        saveStudioSettings(st);
-        renderPresetsBar();
-      };
-
-      const labelSpan = document.createElement('span');
-      labelSpan.textContent = p.name;
-
-      chip.appendChild(star);
-      chip.appendChild(labelSpan);
-
-      chip.onclick = (e) => {
-        if (e.target.classList.contains('del-preset') || e.target.classList.contains('default-star')) return;
-        applyFullPreset(p);
-      };
-
-      if (!p.builtin) {
-        const del = document.createElement('span');
-        del.className = 'del-preset';
-        del.textContent = '×';
-        del.title = 'Delete Preset';
-        del.onclick = (e) => {
+        const isDef = (defAudio === p.name);
+        const star = document.createElement('span');
+        star.className = 'default-star' + (isDef ? ' is-default' : '');
+        star.textContent = isDef ? '★' : '☆';
+        star.title = isDef ? 'Default Audio Preset' : 'Set as Default Audio Preset';
+        star.onclick = (e) => {
           e.stopPropagation();
-          deleteUserPreset(p.name);
+          const st = getStudioSettings();
+          st.defaultPreset = isDef ? "" : p.name;
+          saveStudioSettings(st);
+          renderPresetsBar();
         };
-        chip.appendChild(del);
-      }
 
-      bar.appendChild(chip);
-    });
+        const lbl = document.createElement('span');
+        lbl.textContent = p.name;
+        chip.appendChild(star);
+        chip.appendChild(lbl);
+
+        chip.onclick = (e) => {
+          if (e.target.classList.contains('del-preset') || e.target.classList.contains('default-star')) return;
+          applyAudioPreset(p);
+        };
+
+        if (!p.builtin) {
+          const del = document.createElement('span');
+          del.className = 'del-preset';
+          del.textContent = '×';
+          del.onclick = (e) => { e.stopPropagation(); deleteUserAudioPreset(p.name); };
+          chip.appendChild(del);
+        }
+        bar.appendChild(chip);
+      });
+    } else {
+      const defVideo = settings.defaultVideoPreset || "";
+      bar.innerHTML = `
+        <button class="save-preset-btn" onclick="saveCurrentVideoPreset()">+ Save Video</button>
+        <button class="device-preset-btn" onclick="exportVideoPresetsToDevice()" title="Export Video Presets">💾 Export</button>
+        <button class="device-preset-btn" onclick="document.getElementById('videoPresetImportInput').click()" title="Import Video Presets">📂 Import</button>
+      `;
+
+      const list = [...BUILTIN_VIDEO_PRESETS, ...getSavedVideoPresets()];
+      list.forEach((p) => {
+        const chip = document.createElement('div');
+        chip.className = 'preset-chip' + (activeVideoPresetName === p.name ? ' active-video-preset' : '');
+
+        const isDef = (defVideo === p.name);
+        const star = document.createElement('span');
+        star.className = 'default-star' + (isDef ? ' is-default' : '');
+        star.textContent = isDef ? '★' : '☆';
+        star.title = isDef ? 'Default Video Preset' : 'Set as Default Video Preset';
+        star.onclick = (e) => {
+          e.stopPropagation();
+          const st = getStudioSettings();
+          st.defaultVideoPreset = isDef ? "" : p.name;
+          saveStudioSettings(st);
+          renderPresetsBar();
+        };
+
+        const lbl = document.createElement('span');
+        lbl.textContent = p.name;
+        chip.appendChild(star);
+        chip.appendChild(lbl);
+
+        chip.onclick = (e) => {
+          if (e.target.classList.contains('del-preset') || e.target.classList.contains('default-star')) return;
+          applyVideoPreset(p);
+        };
+
+        if (!p.builtin) {
+          const del = document.createElement('span');
+          del.className = 'del-preset';
+          del.textContent = '×';
+          del.onclick = (e) => { e.stopPropagation(); deleteUserVideoPreset(p.name); };
+          chip.appendChild(del);
+        }
+        bar.appendChild(chip);
+      });
+    }
   }
 
-  function buildCurrentPresetObject(cleanName) {
+  // --- AUDIO PRESET SAVE / EXPORT / IMPORT / APPLY ---
+  function buildCurrentAudioPreset(cleanName) {
     return {
       name: cleanName,
       builtin: false,
@@ -2067,115 +2215,60 @@
       echoTargetFreq: parseFloat(document.getElementById('echoTargetFreq').value),
       echoTargetGain: parseFloat(document.getElementById('echoTargetGain').value),
       echoLowCut: parseFloat(document.getElementById('echoLowCut').value),
-      echoMix: parseFloat(document.getElementById('echoMix').value),
-      viz: {
-        waveStyle: waveStyle,
-        waveFlip: waveFlip,
-        treblePosition: treblePosition,
-        waveRepeat: waveRepeat,
-        vizGate: parseFloat(document.getElementById('vizGate').value),
-        bassHeight: parseFloat(document.getElementById('bassHeight').value),
-        midHeight: parseFloat(document.getElementById('midHeight').value),
-        trebleHeight: parseFloat(document.getElementById('trebleHeight').value),
-        waveSens: parseFloat(document.getElementById('waveSens').value),
-        waveColor1: document.getElementById('waveColor1').value,
-        waveColor2: document.getElementById('waveColor2').value,
-        waveThickness: parseFloat(document.getElementById('waveThickness').value),
-        waveGlow: parseFloat(document.getElementById('waveGlow').value),
-        waveFillOpacity: parseFloat(document.getElementById('waveFillOpacity').value),
-        waveOffset: parseFloat(document.getElementById('waveOffset').value),
-        waveSmoothness: parseFloat(document.getElementById('waveSmoothness').value),
-        bgDim: parseFloat(document.getElementById('bgDim').value),
-        bgBlur: parseFloat(document.getElementById('bgBlur').value),
-        logoSize: parseFloat(document.getElementById('logoSize').value),
-        logoY: parseFloat(document.getElementById('logoY').value),
-        logoOpacity: parseFloat(document.getElementById('logoOpacity').value),
-        vizFontStyle: document.getElementById('vizFontStyle').value,
-        vizTitleColor: document.getElementById('vizTitleColor').value
-      }
+      echoMix: parseFloat(document.getElementById('echoMix').value)
     };
   }
 
-  function saveCurrentPreset() {
-    const name = prompt("Enter a name for this Audio + Video preset:");
+  function saveCurrentAudioPreset() {
+    const name = prompt("Enter a name for this Audio Preset:");
     if (!name || !name.trim()) return;
     const cleanName = "⭐ " + name.trim();
-
-    const newPreset = buildCurrentPresetObject(cleanName);
-    const existing = getSavedPresets().filter(p => p.name !== cleanName);
-    existing.push(newPreset);
-    localStorage.setItem('vocal3d_user_presets', JSON.stringify(existing));
-    activePresetName = cleanName;
+    const existing = getSavedAudioPresets().filter(p => p.name !== cleanName);
+    existing.push(buildCurrentAudioPreset(cleanName));
+    localStorage.setItem('vocal3d_audio_presets_v2', JSON.stringify(existing));
+    activeAudioPresetName = cleanName;
     renderPresetsBar();
   }
 
-  function exportPresetsToDevice() {
-    let userPresets = getSavedPresets();
-    if (userPresets.length === 0) {
-      const saveCurrent = confirm("Abhi koi custom saved preset nahi hai. Kya aap current Audio + Video settings ko preset file ke roop mein download karna chahte hain?");
-      if (!saveCurrent) return;
-      userPresets = [buildCurrentPresetObject("⭐ Current_Vocal3D_Preset")];
+  function exportAudioPresetsToDevice() {
+    let list = getSavedAudioPresets();
+    if (list.length === 0) {
+      if (!confirm("Koi custom Audio preset saved nahi hai. Kya current Audio settings ko export karna hai?")) return;
+      list = [buildCurrentAudioPreset("⭐ Custom_Audio_Setting")];
     }
-
-    const payload = {
-      app: "Vocal3D_Studio_Pro",
-      exportedAt: new Date().toISOString(),
-      presets: userPresets
-    };
-
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    triggerDownload(blob, "Vocal3D_Studio_Presets.json");
+    const blob = new Blob([JSON.stringify({ type: "Vocal3D_Audio_Presets", presets: list }, null, 2)], { type: "application/json" });
+    triggerDownload(blob, "Vocal3D_Audio_Presets.json");
   }
 
-  document.getElementById('presetImportInput').addEventListener('change', async (e) => {
+  document.getElementById('audioPresetImportInput').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const importedList = Array.isArray(parsed) ? parsed : (parsed.presets || []);
-      if (!Array.isArray(importedList) || importedList.length === 0) {
-        return alert("Is file mein koi valid presets nahi mile.");
-      }
-
-      const existing = getSavedPresets();
+      const parsed = JSON.parse(await file.text());
+      const items = Array.isArray(parsed) ? parsed : (parsed.presets || []);
       const map = new Map();
-      existing.forEach(p => map.set(p.name, p));
-      importedList.forEach(p => {
-        if (p && p.name && Array.isArray(p.eq)) {
-          p.builtin = false;
-          map.set(p.name, p);
-        }
-      });
-
-      const merged = Array.from(map.values());
-      localStorage.setItem('vocal3d_user_presets', JSON.stringify(merged));
+      getSavedAudioPresets().forEach(p => map.set(p.name, p));
+      items.forEach(p => { if (p && p.name && Array.isArray(p.eq)) { p.builtin = false; map.set(p.name, p); } });
+      localStorage.setItem('vocal3d_audio_presets_v2', JSON.stringify(Array.from(map.values())));
       renderPresetsBar();
-      alert(`✅ ${importedList.length} preset(s) device se load ho gaye!`);
-    } catch (err) {
-      alert("❌ Invalid preset JSON file.");
-    } finally {
-      e.target.value = "";
-    }
+      alert(`✅ ${items.length} Audio preset(s) imported!`);
+    } catch (err) { alert("❌ Invalid Audio Preset JSON."); }
+    e.target.value = "";
   });
 
-  function deleteUserPreset(name) {
-    if (!confirm(`Delete preset "${name}"?`)) return;
-    const updated = getSavedPresets().filter(p => p.name !== name);
-    localStorage.setItem('vocal3d_user_presets', JSON.stringify(updated));
-    if (activePresetName === name) activePresetName = null;
+  function deleteUserAudioPreset(name) {
+    if (!confirm(`Delete Audio Preset "${name}"?`)) return;
+    localStorage.setItem('vocal3d_audio_presets_v2', JSON.stringify(getSavedAudioPresets().filter(p => p.name !== name)));
+    if (activeAudioPresetName === name) activeAudioPresetName = null;
     renderPresetsBar();
   }
 
-  function applyFullPreset(p) {
-    activePresetName = p.name;
-
-    // Audio EQ & Compressor
+  function applyAudioPreset(p) {
+    activeAudioPresetName = p.name;
     document.getElementById('eqToggle').checked = p.eqOn;
     p.eq.forEach((val, i) => updateEqBandValue(i, val));
     setSliderVal('compAmount', p.comp);
 
-    // Reverb & Hall 3D
     document.getElementById('revToggle').checked = p.revOn;
     setSliderVal('hallWidth', p.hallWidth);
     setSliderVal('spatialWidth', p.spatialWidth);
@@ -2187,7 +2280,6 @@
     setSliderVal('revLowCut', p.revLowCut ?? 140);
     setSliderVal('revHighCut', p.revHighCut ?? 5200);
 
-    // Echo
     document.getElementById('echoToggle').checked = p.echoOn;
     echoMode = p.echoMode || 'pingpong';
     document.getElementById('modePingPong').classList.toggle('active', echoMode === 'pingpong');
@@ -2200,38 +2292,190 @@
     setSliderVal('echoLowCut', p.echoLowCut ?? 200);
     setSliderVal('echoMix', p.echoMix);
 
-    // Visualizer Settings
-    if (p.viz) {
-      if (p.viz.waveStyle) setWaveStyle(p.viz.waveStyle);
-      if (p.viz.waveFlip) setWaveFlip(p.viz.waveFlip);
-      if (p.viz.treblePosition) setTreblePosition(p.viz.treblePosition);
-      if (p.viz.waveRepeat) setWaveRepeat(p.viz.waveRepeat);
-      if (p.viz.vizGate !== undefined) setSliderVal('vizGate', p.viz.vizGate);
-      if (p.viz.bassHeight !== undefined) setSliderVal('bassHeight', p.viz.bassHeight);
-      if (p.viz.midHeight !== undefined) setSliderVal('midHeight', p.viz.midHeight);
-      if (p.viz.trebleHeight !== undefined) setSliderVal('trebleHeight', p.viz.trebleHeight);
-      if (p.viz.waveSens !== undefined) setSliderVal('waveSens', p.viz.waveSens);
-      if (p.viz.waveColor1) document.getElementById('waveColor1').value = p.viz.waveColor1;
-      if (p.viz.waveColor2) document.getElementById('waveColor2').value = p.viz.waveColor2;
-      if (p.viz.waveThickness !== undefined) setSliderVal('waveThickness', p.viz.waveThickness);
-      if (p.viz.waveGlow !== undefined) setSliderVal('waveGlow', p.viz.waveGlow);
-      if (p.viz.waveFillOpacity !== undefined) setSliderVal('waveFillOpacity', p.viz.waveFillOpacity);
-      if (p.viz.waveOffset !== undefined) setSliderVal('waveOffset', p.viz.waveOffset);
-      if (p.viz.waveSmoothness !== undefined) setSliderVal('waveSmoothness', p.viz.waveSmoothness);
-      if (p.viz.bgDim !== undefined) setSliderVal('bgDim', p.viz.bgDim);
-      if (p.viz.bgBlur !== undefined) setSliderVal('bgBlur', p.viz.bgBlur);
-      if (p.viz.logoSize !== undefined) setSliderVal('logoSize', p.viz.logoSize);
-      if (p.viz.logoY !== undefined) setSliderVal('logoY', p.viz.logoY);
-      if (p.viz.logoOpacity !== undefined) setSliderVal('logoOpacity', p.viz.logoOpacity);
-      if (p.viz.vizFontStyle) document.getElementById('vizFontStyle').value = p.viz.vizFontStyle;
-      if (p.viz.vizTitleColor) document.getElementById('vizTitleColor').value = p.viz.vizTitleColor;
-    }
-
     updateDockIndicators();
     renderPresetsBar();
     if (isPlaying) playAudio();
-    else drawVisualizerPreviewStatic();
   }
+
+  // --- VIDEO PRESET SAVE / EXPORT / IMPORT / APPLY ---
+  function buildCurrentVideoPreset(cleanName) {
+    return {
+      name: cleanName,
+      builtin: false,
+      waveStyle: waveStyle,
+      wavePosY: parseFloat(document.getElementById('wavePosY').value),
+      waveFlip: waveFlip,
+      treblePosition: treblePosition,
+      waveRepeat: waveRepeat,
+      waveColor1: document.getElementById('waveColor1').value,
+      waveColor2: document.getElementById('waveColor2').value,
+      waveThickness: parseFloat(document.getElementById('waveThickness').value),
+      waveGlow: parseFloat(document.getElementById('waveGlow').value),
+      waveFillOpacity: parseFloat(document.getElementById('waveFillOpacity').value),
+      waveSmoothness: parseFloat(document.getElementById('waveSmoothness').value),
+      bandBlend: parseFloat(document.getElementById('bandBlend').value),
+      bassHeight: parseFloat(document.getElementById('bassHeight').value),
+      bassGate: parseFloat(document.getElementById('bassGate').value),
+      midHeight: parseFloat(document.getElementById('midHeight').value),
+      midGate: parseFloat(document.getElementById('midGate').value),
+      trebleHeight: parseFloat(document.getElementById('trebleHeight').value),
+      trebleGate: parseFloat(document.getElementById('trebleGate').value),
+      waveSens: parseFloat(document.getElementById('waveSens').value)
+    };
+  }
+
+  function saveCurrentVideoPreset() {
+    const name = prompt("Enter a name for this Video Visualizer Preset:");
+    if (!name || !name.trim()) return;
+    const cleanName = "🎬 " + name.trim();
+    const existing = getSavedVideoPresets().filter(p => p.name !== cleanName);
+    existing.push(buildCurrentVideoPreset(cleanName));
+    localStorage.setItem('vocal3d_video_presets_v2', JSON.stringify(existing));
+    activeVideoPresetName = cleanName;
+    renderPresetsBar();
+  }
+
+  function exportVideoPresetsToDevice() {
+    let list = getSavedVideoPresets();
+    if (list.length === 0) {
+      if (!confirm("Koi custom Video preset saved nahi hai. Kya current Video Wave settings ko export karna hai?")) return;
+      list = [buildCurrentVideoPreset("🎬 Custom_Video_Wave")];
+    }
+    const blob = new Blob([JSON.stringify({ type: "Vocal3D_Video_Presets", presets: list }, null, 2)], { type: "application/json" });
+    triggerDownload(blob, "Vocal3D_Video_Presets.json");
+  }
+
+  document.getElementById('videoPresetImportInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const items = Array.isArray(parsed) ? parsed : (parsed.presets || []);
+      const map = new Map();
+      getSavedVideoPresets().forEach(p => map.set(p.name, p));
+      items.forEach(p => { if (p && p.name && p.waveStyle) { p.builtin = false; map.set(p.name, p); } });
+      localStorage.setItem('vocal3d_video_presets_v2', JSON.stringify(Array.from(map.values())));
+      renderPresetsBar();
+      alert(`✅ ${items.length} Video preset(s) imported!`);
+    } catch (err) { alert("❌ Invalid Video Preset JSON."); }
+    e.target.value = "";
+  });
+
+  function deleteUserVideoPreset(name) {
+    if (!confirm(`Delete Video Preset "${name}"?`)) return;
+    localStorage.setItem('vocal3d_video_presets_v2', JSON.stringify(getSavedVideoPresets().filter(p => p.name !== name)));
+    if (activeVideoPresetName === name) activeVideoPresetName = null;
+    renderPresetsBar();
+  }
+
+  function applyVideoPreset(p) {
+    activeVideoPresetName = p.name;
+    if (p.waveStyle) setWaveStyle(p.waveStyle);
+    if (p.wavePosY !== undefined) setSliderVal('wavePosY', p.wavePosY);
+    if (p.waveFlip) setWaveFlip(p.waveFlip);
+    if (p.treblePosition) setTreblePosition(p.treblePosition);
+    if (p.waveRepeat) setWaveRepeat(p.waveRepeat);
+    if (p.waveColor1) setColorSlot(1, p.waveColor1);
+    if (p.waveColor2) setColorSlot(2, p.waveColor2);
+    if (p.waveThickness !== undefined) setSliderVal('waveThickness', p.waveThickness);
+    if (p.waveGlow !== undefined) setSliderVal('waveGlow', p.waveGlow);
+    if (p.waveFillOpacity !== undefined) setSliderVal('waveFillOpacity', p.waveFillOpacity);
+    if (p.waveSmoothness !== undefined) setSliderVal('waveSmoothness', p.waveSmoothness);
+    if (p.bandBlend !== undefined) setSliderVal('bandBlend', p.bandBlend);
+    if (p.bassHeight !== undefined) setSliderVal('bassHeight', p.bassHeight);
+    if (p.bassGate !== undefined) setSliderVal('bassGate', p.bassGate);
+    if (p.midHeight !== undefined) setSliderVal('midHeight', p.midHeight);
+    if (p.midGate !== undefined) setSliderVal('midGate', p.midGate);
+    if (p.trebleHeight !== undefined) setSliderVal('trebleHeight', p.trebleHeight);
+    if (p.trebleGate !== undefined) setSliderVal('trebleGate', p.trebleGate);
+    if (p.waveSens !== undefined) setSliderVal('waveSens', p.waveSens);
+
+    renderPresetsBar();
+    if (!isPlaying) drawVisualizerPreviewStatic();
+  }
+
+  // --- MULTI-WAY COLOR PICKER (WHEEL + SWATCHES + HEX + EYEDROPPER / IMAGE TAP) ---
+  const PRO_SWATCHES = ['#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ef4444', '#ec4899', '#38bdf8', '#ffffff'];
+
+  function initColorPickers() {
+    [1, 2].forEach(slot => {
+      const container = document.getElementById(`swatches${slot}`);
+      PRO_SWATCHES.forEach(hex => {
+        const dot = document.createElement('div');
+        dot.className = 'swatch-dot';
+        dot.style.backgroundColor = hex;
+        dot.title = hex;
+        dot.onclick = () => setColorSlot(slot, hex);
+        container.appendChild(dot);
+      });
+
+      const picker = document.getElementById(`waveColor${slot}`);
+      const hexInput = document.getElementById(`waveColor${slot}Hex`);
+
+      picker.addEventListener('input', (e) => {
+        hexInput.value = e.target.value.toUpperCase();
+        if (!isPlaying) drawVisualizerPreviewStatic();
+      });
+
+      hexInput.addEventListener('input', (e) => {
+        let v = e.target.value.trim();
+        if (!v.startsWith('#')) v = '#' + v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
+          picker.value = v;
+          if (!isPlaying) drawVisualizerPreviewStatic();
+        }
+      });
+    });
+  }
+
+  function setColorSlot(slot, hex) {
+    const picker = document.getElementById(`waveColor${slot}`);
+    const hexInput = document.getElementById(`waveColor${slot}Hex`);
+    if (picker) picker.value = hex;
+    if (hexInput) hexInput.value = hex.toUpperCase();
+    if (!isPlaying) drawVisualizerPreviewStatic();
+  }
+
+  async function activateColorPicker(slot) {
+    // 1. Try native EyeDropper API if supported (Desktop Chrome/Edge)
+    if (window.EyeDropper) {
+      try {
+        const eyeDropper = new EyeDropper();
+        const result = await eyeDropper.open();
+        setColorSlot(slot, result.sRGBHex);
+        return;
+      } catch (e) {
+        // Fallback to canvas tap below if user cancels or unsupported
+      }
+    }
+
+    // 2. Mobile/Universal Touch-Pick directly on Preview Canvas / Uploaded Image
+    pickingColorSlot = slot;
+    const canvas = document.getElementById('vizPreviewCanvas');
+    const banner = document.getElementById('pickBanner');
+    canvas.classList.add('picking-mode');
+    banner.textContent = `💉 Tap anywhere on the preview image above to pick Color ${slot}!`;
+    banner.classList.add('open');
+  }
+
+  document.getElementById('vizPreviewCanvas').addEventListener('click', (e) => {
+    if (!pickingColorSlot) return;
+    const canvas = e.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = Math.floor((e.clientX - rect.left) * scaleX);
+    const y = Math.floor((e.clientY - rect.top) * scaleY);
+
+    const ctx = canvas.getContext('2d');
+    const pixel = ctx.getImageData(x, y, 1, 1).data;
+    const hex = "#" + [pixel[0], pixel[1], pixel[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+
+    setColorSlot(pickingColorSlot, hex);
+    pickingColorSlot = null;
+    canvas.classList.remove('picking-mode');
+    document.getElementById('pickBanner').classList.remove('open');
+  });
 
   // --- SLIDER & STEPPER HELPER ---
   function setSliderVal(id, val) {
@@ -2258,14 +2502,24 @@
     document.getElementById('defaultArtistInput').value = settings.defaultArtist || "";
     document.getElementById('defaultTitleInput').value = settings.defaultTitle || "";
 
-    const sel = document.getElementById('defaultPresetSelect');
-    sel.innerHTML = `<option value="">-- None (Standard Flat) --</option>`;
-    [...BUILTIN_PRESETS, ...getSavedPresets()].forEach(p => {
+    const selAudio = document.getElementById('defaultPresetSelect');
+    selAudio.innerHTML = `<option value="">-- None (Standard Flat) --</option>`;
+    [...BUILTIN_AUDIO_PRESETS, ...getSavedAudioPresets()].forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.name;
       opt.textContent = p.name;
       if (settings.defaultPreset === p.name) opt.selected = true;
-      sel.appendChild(opt);
+      selAudio.appendChild(opt);
+    });
+
+    const selVideo = document.getElementById('defaultVideoPresetSelect');
+    selVideo.innerHTML = `<option value="">-- None (Default Royal Gold) --</option>`;
+    [...BUILTIN_VIDEO_PRESETS, ...getSavedVideoPresets()].forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.name;
+      opt.textContent = p.name;
+      if (settings.defaultVideoPreset === p.name) opt.selected = true;
+      selVideo.appendChild(opt);
     });
 
     document.getElementById('settingsModal').classList.add('open');
@@ -2278,9 +2532,15 @@
   document.getElementById('saveSettingsBtn').addEventListener('click', () => {
     const artist = document.getElementById('defaultArtistInput').value.trim();
     const title = document.getElementById('defaultTitleInput').value.trim();
-    const defPreset = document.getElementById('defaultPresetSelect').value;
+    const defAudio = document.getElementById('defaultPresetSelect').value;
+    const defVideo = document.getElementById('defaultVideoPresetSelect').value;
 
-    saveStudioSettings({ defaultArtist: artist, defaultTitle: title, defaultPreset: defPreset });
+    saveStudioSettings({
+      defaultArtist: artist,
+      defaultTitle: title,
+      defaultPreset: defAudio,
+      defaultVideoPreset: defVideo
+    });
 
     document.getElementById('vizArtistText').value = artist;
     if (title) document.getElementById('vizTitleText').value = title;
@@ -2306,6 +2566,8 @@
     dockAudio.classList.toggle('open', mode === 'audio');
     dockVideo.classList.toggle('open', mode === 'video');
     stickyVid.classList.toggle('open', mode === 'video');
+
+    renderPresetsBar(); // Switches ribbon between Audio Presets and Video Presets!
 
     if (mode === 'audio') {
       openPanelInCurrentMode(activeAudioPanel || 'reverb');
@@ -3208,9 +3470,9 @@
 
   const vizInputIds = [
     'bgDim', 'bgBlur', 'logoSize', 'logoY', 'logoOpacity',
-    'vizGate', 'bassHeight', 'midHeight', 'trebleHeight', 'waveSens',
-    'waveColor1', 'waveColor2', 'waveThickness', 'waveGlow',
-    'waveFillOpacity', 'waveOffset', 'waveSmoothness',
+    'wavePosY', 'bandBlend',
+    'bassHeight', 'bassGate', 'midHeight', 'midGate', 'trebleHeight', 'trebleGate',
+    'waveSens', 'waveThickness', 'waveGlow', 'waveFillOpacity', 'waveSmoothness',
     'vizTitleText', 'vizArtistText', 'vizFontStyle', 'vizTitleColor'
   ];
 
@@ -3224,15 +3486,18 @@
       if (id === 'logoSize') document.getElementById('logoSizeVal').textContent = e.target.value + '%';
       if (id === 'logoY') document.getElementById('logoYVal').textContent = e.target.value + '%';
       if (id === 'logoOpacity') document.getElementById('logoOpacityVal').textContent = e.target.value + '%';
-      if (id === 'vizGate') document.getElementById('vizGateVal').textContent = e.target.value + '%';
+      if (id === 'wavePosY') document.getElementById('wavePosYVal').textContent = e.target.value + '%';
+      if (id === 'bandBlend') document.getElementById('bandBlendVal').textContent = e.target.value + '%';
       if (id === 'bassHeight') document.getElementById('bassHeightVal').textContent = e.target.value + '%';
+      if (id === 'bassGate') document.getElementById('bassGateVal').textContent = e.target.value + '%';
       if (id === 'midHeight') document.getElementById('midHeightVal').textContent = e.target.value + '%';
+      if (id === 'midGate') document.getElementById('midGateVal').textContent = e.target.value + '%';
       if (id === 'trebleHeight') document.getElementById('trebleHeightVal').textContent = e.target.value + '%';
+      if (id === 'trebleGate') document.getElementById('trebleGateVal').textContent = e.target.value + '%';
       if (id === 'waveSens') document.getElementById('waveSensVal').textContent = e.target.value + '%';
       if (id === 'waveThickness') document.getElementById('waveThicknessVal').textContent = e.target.value + 'px';
       if (id === 'waveGlow') document.getElementById('waveGlowVal').textContent = e.target.value + 'px';
       if (id === 'waveFillOpacity') document.getElementById('waveFillOpacityVal').textContent = e.target.value + '%';
-      if (id === 'waveOffset') document.getElementById('waveOffsetVal').textContent = e.target.value + '%';
       if (id === 'waveSmoothness') document.getElementById('waveSmoothnessVal').textContent = e.target.value + '%';
       if (!isPlaying) drawVisualizerPreviewStatic();
     });
@@ -3254,43 +3519,57 @@
     return Number.isNaN(parsed) ? fallback : parsed;
   }
 
-  // Build Shaped Spectrum WITH Visualizer Gate (Volume Threshold)
+  // Smooth Gaussian / Cosine Cross-Band Interpolation so Bass, Mid, Treble heights blend seamlessly without sudden steps!
   function buildShapedHalfSpectrum(freqBins) {
     const baseLen = Math.min(48, freqBins.length);
-    const gateThreshold = getNumVal('vizGate', 12) / 100; // 0.0 to 0.80
+
+    const bassGate = getNumVal('bassGate', 12) / 100;
+    const midGate = getNumVal('midGate', 10) / 100;
+    const trebleGate = getNumVal('trebleGate', 12) / 100;
+
     const bassMult = getNumVal('bassHeight', 100) / 100;
     const midMult = getNumVal('midHeight', 100) / 100;
     const trebleMult = getNumVal('trebleHeight', 100) / 100;
+
+    const bandBlend = getNumVal('bandBlend', 80) / 100; // 0 = sharp cutoff, 1 = wide smooth transition
     const overallSens = getNumVal('waveSens', 120) / 100;
-    const smoothFactor = getNumVal('waveSmoothness', 60) / 100;
+    const smoothFactor = getNumVal('waveSmoothness', 65) / 100;
+
+    // Sigma controls transition width across normalized frequency (0.0 -> 1.0)
+    const sigma = 0.06 + bandBlend * 0.24;
 
     const weighted = new Float32Array(baseLen);
     for (let i = 0; i < baseLen; i++) {
-      const norm = freqBins[i] / 255;
+      const pos = i / (baseLen - 1); // 0.0 (Low Bass) -> 0.5 (Mid) -> 1.0 (High Treble)
 
-      // Apply Noise Gate: ignore signals below gateThreshold, smoothly rescale above it
+      // Smooth Gaussian weights centered at Bass (0.12), Mid (0.50), Treble (0.88)
+      const wBass = Math.exp(-Math.pow(pos - 0.12, 2) / (2 * sigma * sigma));
+      const wMid = Math.exp(-Math.pow(pos - 0.50, 2) / (2 * sigma * sigma));
+      const wTreble = Math.exp(-Math.pow(pos - 0.88, 2) / (2 * sigma * sigma));
+      const wSum = wBass + wMid + wTreble || 1;
+
+      const blendedMult = (wBass * bassMult + wMid * midMult + wTreble * trebleMult) / wSum;
+      const blendedGate = (wBass * bassGate + wMid * midGate + wTreble * trebleGate) / wSum;
+
+      const norm = freqBins[i] / 255;
       let gatedNorm = 0;
-      if (norm > gateThreshold) {
-        gatedNorm = (norm - gateThreshold) / Math.max(0.05, 1 - gateThreshold);
+      if (norm > blendedGate) {
+        gatedNorm = (norm - blendedGate) / Math.max(0.05, 1 - blendedGate);
       }
 
-      const ratio = i / baseLen;
-      let bandMult = midMult;
-      if (ratio < 0.30) bandMult = bassMult;
-      else if (ratio >= 0.68) bandMult = trebleMult;
-
-      weighted[i] = Math.min(1.5, gatedNorm * bandMult * overallSens);
+      weighted[i] = Math.min(1.5, gatedNorm * blendedMult * overallSens);
     }
 
-    if (smoothFactor > 0) {
-      const smoothed = new Float32Array(baseLen);
+    // Extra multi-pass neighbor smoothing for ultra-clean curves
+    const passes = Math.round(smoothFactor * 3);
+    for (let p = 0; p < passes; p++) {
+      const temp = new Float32Array(baseLen);
       for (let i = 0; i < baseLen; i++) {
         const prev = weighted[Math.max(0, i - 1)];
         const next = weighted[Math.min(baseLen - 1, i + 1)];
-        const avg = (prev + weighted[i] + next) / 3;
-        smoothed[i] = weighted[i] * (1 - smoothFactor * 0.75) + avg * (smoothFactor * 0.75);
+        temp[i] = (prev + weighted[i] * 2 + next) / 4;
       }
-      weighted.set(smoothed);
+      weighted.set(temp);
     }
 
     const orderedUnit = new Float32Array(baseLen);
@@ -3310,10 +3589,9 @@
     return repeated;
   }
 
-  // Smooth curve tracer (starts from already-moved cursor without slanted jump!)
   function traceWaveCurveTo(ctx, pts) {
     if (pts.length === 0) return;
-    const smoothFactor = getNumVal('waveSmoothness', 60) / 100;
+    const smoothFactor = getNumVal('waveSmoothness', 65) / 100;
     if (smoothFactor <= 0.1 || pts.length < 3) {
       for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     } else {
@@ -3328,7 +3606,7 @@
     }
   }
 
-  // Core Multi-Layer Symmetrical Visualizer Renderer (Straight Baseline Fixed!)
+  // Core Multi-Layer Symmetrical Visualizer Renderer (Free Vertical Position 0%-100% + Straight Baseline)
   function renderVisualizerFrame(ctx, w, h, freqBins, timeSec = 0) {
     ctx.save();
     ctx.clearRect(0, 0, w, h);
@@ -3389,6 +3667,8 @@
     // Layer 3: Title & Artist Text Overlay
     const titleStr = document.getElementById('vizTitleText').value.trim();
     const artistStr = document.getElementById('vizArtistText').value.trim();
+    const wavePosYRatio = getNumVal('wavePosY', 100) / 100;
+
     if (titleStr || artistStr) {
       ctx.save();
       ctx.textAlign = 'center';
@@ -3401,7 +3681,8 @@
         : (fontChoice === 'mono' ? '"Courier New", monospace' : '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif');
       const titleCol = document.getElementById('vizTitleColor').value || '#ffffff';
 
-      const baseTextY = waveFlip === 'top' ? h * 0.84 : (waveFlip === 'center' ? h * 0.14 : h * 0.72);
+      // Auto-place text cleanly away from wave
+      const baseTextY = wavePosYRatio < 0.35 ? h * 0.84 : (wavePosYRatio < 0.65 ? h * 0.14 : h * 0.72);
       if (titleStr) {
         const titleSize = Math.max(15, Math.round(w * 0.036));
         ctx.font = `700 ${titleSize}px ${fontFamily}`;
@@ -3418,17 +3699,17 @@
       ctx.restore();
     }
 
-    // Layer 4: 7 Customizable Wave Styles
+    // Layer 4: 7 Customizable Wave Styles at Free Vertical Position (baseY = h * wavePosYRatio)
     const c1 = document.getElementById('waveColor1').value;
     const c2 = document.getElementById('waveColor2').value;
     const strokeW = getNumVal('waveThickness', 3);
     const glowBlur = getNumVal('waveGlow', 14);
     const fillAlpha = getNumVal('waveFillOpacity', 45) / 100;
-    const edgeMarginPx = (getNumVal('waveOffset', 0) / 100) * h;
 
     const halfSpectrum = buildShapedHalfSpectrum(freqBins);
     const numPoints = halfSpectrum.length;
     const halfW = w / 2;
+    const baseY = h * wavePosYRatio;
     const maxWaveH = (waveFlip === 'center') ? (h * 0.16) : (h * 0.24);
 
     ctx.save();
@@ -3488,26 +3769,23 @@
         const xLeft = halfW - offset - barStep + (barStep - barW) / 2;
 
         if (waveFlip === 'bottom') {
-          const base = h - edgeMarginPx;
-          const g = ctx.createLinearGradient(0, base - amp, 0, base);
+          const g = ctx.createLinearGradient(0, baseY - amp, 0, baseY);
           g.addColorStop(0, c1); g.addColorStop(1, c2);
           ctx.fillStyle = g;
-          ctx.fillRect(xRight, base - amp, barW, amp);
-          ctx.fillRect(xLeft, base - amp, barW, amp);
+          ctx.fillRect(xRight, baseY - amp, barW, amp);
+          ctx.fillRect(xLeft, baseY - amp, barW, amp);
         } else if (waveFlip === 'top') {
-          const base = edgeMarginPx;
-          const g = ctx.createLinearGradient(0, base, 0, base + amp);
+          const g = ctx.createLinearGradient(0, baseY, 0, baseY + amp);
           g.addColorStop(0, c2); g.addColorStop(1, c1);
           ctx.fillStyle = g;
-          ctx.fillRect(xRight, base, barW, amp);
-          ctx.fillRect(xLeft, base, barW, amp);
+          ctx.fillRect(xRight, baseY, barW, amp);
+          ctx.fillRect(xLeft, baseY, barW, amp);
         } else {
-          const cy = h / 2;
-          const g = ctx.createLinearGradient(0, cy - amp, 0, cy + amp);
+          const g = ctx.createLinearGradient(0, baseY - amp, 0, baseY + amp);
           g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, c1);
           ctx.fillStyle = g;
-          ctx.fillRect(xRight, cy - amp, barW, amp * 2);
-          ctx.fillRect(xLeft, cy - amp, barW, amp * 2);
+          ctx.fillRect(xRight, baseY - amp, barW, amp * 2);
+          ctx.fillRect(xLeft, baseY - amp, barW, amp * 2);
         }
       }
       ctx.restore();
@@ -3515,49 +3793,46 @@
       return;
     }
 
-    // Build exact symmetrical edge-to-edge points (0 -> halfW -> w) so baseline is 100% straight!
-    const buildSymPoints = (scaleMult, baseY, dir) => {
+    // Edge-to-edge symmetrical points anchored at baseY
+    const buildSymPoints = (scaleMult, anchorY, dir) => {
       const pts = [];
-      // Left edge anchor at x = 0
       const edgeLeftAmp = Math.max(2, halfSpectrum[numPoints - 1] * maxWaveH * scaleMult);
-      pts.push({ x: 0, y: baseY + dir * edgeLeftAmp, amp: edgeLeftAmp });
+      pts.push({ x: 0, y: anchorY + dir * edgeLeftAmp, amp: edgeLeftAmp });
 
       for (let i = numPoints - 1; i >= 0; i--) {
         const x = halfW - ((i + 0.5) / numPoints) * halfW;
         const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
-        pts.push({ x, y: baseY + dir * amp, amp });
+        pts.push({ x, y: anchorY + dir * amp, amp });
       }
       for (let i = 0; i < numPoints; i++) {
         const x = halfW + ((i + 0.5) / numPoints) * halfW;
         const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
-        pts.push({ x, y: baseY + dir * amp, amp });
+        pts.push({ x, y: anchorY + dir * amp, amp });
       }
 
-      // Right edge anchor at x = w
       const edgeRightAmp = Math.max(2, halfSpectrum[numPoints - 1] * maxWaveH * scaleMult);
-      pts.push({ x: w, y: baseY + dir * edgeRightAmp, amp: edgeRightAmp });
+      pts.push({ x: w, y: anchorY + dir * edgeRightAmp, amp: edgeRightAmp });
       return pts;
     };
 
     const drawSingleWaveLayer = (scaleMult, layerFillAlpha, strokeCol, lineW, closeToBase = true) => {
       if (waveFlip === 'center') {
-        const cy = h / 2;
-        const topPts = buildSymPoints(scaleMult, cy, -1);
-        const botPts = buildSymPoints(scaleMult, cy, 1).reverse();
+        const topPts = buildSymPoints(scaleMult, baseY, -1);
+        const botPts = buildSymPoints(scaleMult, baseY, 1).reverse();
 
         ctx.beginPath();
         ctx.moveTo(topPts[0].x, topPts[0].y);
         traceWaveCurveTo(ctx, topPts);
 
         if (closeToBase) {
-          ctx.lineTo(w, cy);
+          ctx.lineTo(w, baseY);
           ctx.lineTo(botPts[0].x, botPts[0].y);
           traceWaveCurveTo(ctx, botPts);
-          ctx.lineTo(0, cy);
+          ctx.lineTo(0, baseY);
           ctx.closePath();
 
           if (layerFillAlpha > 0) {
-            const g = ctx.createLinearGradient(0, cy - maxWaveH, 0, cy + maxWaveH);
+            const g = ctx.createLinearGradient(0, baseY - maxWaveH, 0, baseY + maxWaveH);
             g.addColorStop(0, hexToRgba(strokeCol, layerFillAlpha));
             g.addColorStop(0.5, hexToRgba(c2, layerFillAlpha * 0.25));
             g.addColorStop(1, hexToRgba(strokeCol, layerFillAlpha));
@@ -3578,9 +3853,8 @@
         return topPts;
       }
 
-      const isTop = (waveFlip === 'top');
-      const baseY = isTop ? edgeMarginPx : (h - edgeMarginPx);
-      const dir = isTop ? 1 : -1;
+      const isDownward = (waveFlip === 'top');
+      const dir = isDownward ? 1 : -1;
       const pts = buildSymPoints(scaleMult, baseY, dir);
 
       ctx.beginPath();
@@ -3592,11 +3866,11 @@
         ctx.closePath();
 
         if (layerFillAlpha > 0) {
-          const waveGrad = isTop
+          const waveGrad = isDownward
             ? ctx.createLinearGradient(0, baseY, 0, baseY + maxWaveH)
             : ctx.createLinearGradient(0, baseY - maxWaveH, 0, baseY);
-          waveGrad.addColorStop(isTop ? 1 : 0, hexToRgba(strokeCol, layerFillAlpha));
-          waveGrad.addColorStop(isTop ? 0 : 1, hexToRgba(c2, layerFillAlpha * 0.25));
+          waveGrad.addColorStop(isDownward ? 1 : 0, hexToRgba(strokeCol, layerFillAlpha));
+          waveGrad.addColorStop(isDownward ? 0 : 1, hexToRgba(c2, layerFillAlpha * 0.25));
           ctx.fillStyle = waveGrad;
           ctx.fill();
         }
@@ -3623,11 +3897,11 @@
       drawSingleWaveLayer(0.90, fillAlpha, c1, strokeW, true);
     } else if (waveStyle === 'particles') {
       const pts = drawSingleWaveLayer(0.92, fillAlpha * 0.85, c1, strokeW, true);
-      const isTop = (waveFlip === 'top');
-      const dir = isTop ? 1 : -1;
+      const isDownward = (waveFlip === 'top');
+      const dir = isDownward ? 1 : -1;
       for (let i = 1; i < pts.length - 1; i += 2) {
         const p = pts[i];
-        if (p.amp <= 3) continue; // Hide floating dots when signal is below gate!
+        if (p.amp <= 3) continue;
         const floatDist = 8 + (p.amp * 0.35) + Math.sin(timeSec * 5 + i) * 5;
         const dotY = p.y + dir * floatDist;
         const radius = Math.max(1.8, (p.amp / maxWaveH) * 4.5);
@@ -4035,6 +4309,7 @@
 
   // --- INITIALIZE ON STARTUP ---
   (function initApp() {
+    initColorPickers();
     const settings = getStudioSettings();
     if (settings.defaultArtist) {
       document.getElementById('vizArtistText').value = settings.defaultArtist;
@@ -4043,14 +4318,19 @@
       document.getElementById('vizTitleText').value = settings.defaultTitle;
     }
 
-    renderPresetsBar();
-
+    // Load Default Audio Preset if configured
     if (settings.defaultPreset) {
-      const allPresets = [...BUILTIN_PRESETS, ...getSavedPresets()];
-      const found = allPresets.find(p => p.name === settings.defaultPreset);
-      if (found) applyFullPreset(found);
+      const foundAudio = [...BUILTIN_AUDIO_PRESETS, ...getSavedAudioPresets()].find(p => p.name === settings.defaultPreset);
+      if (foundAudio) applyAudioPreset(foundAudio);
     }
 
+    // Load Default Video Preset if configured
+    if (settings.defaultVideoPreset) {
+      const foundVideo = [...BUILTIN_VIDEO_PRESETS, ...getSavedVideoPresets()].find(p => p.name === settings.defaultVideoPreset);
+      if (foundVideo) applyVideoPreset(foundVideo);
+    }
+
+    renderPresetsBar();
     drawVisualizerPreviewStatic();
   })();
 </script>
