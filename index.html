@@ -480,6 +480,7 @@
     .control-val { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
     .control-val.gold { color: var(--gold); }
     .control-val.green { color: var(--green); }
+    .control-val.purple { color: var(--purple); }
 
     .slider-stepper-row {
       display: flex;
@@ -541,6 +542,7 @@
 
     input[type="range"].gold-slider::-webkit-slider-thumb { background: var(--gold); }
     input[type="range"].green-slider::-webkit-slider-thumb { background: var(--green); }
+    input[type="range"].purple-slider::-webkit-slider-thumb { background: var(--purple); }
 
     /* 7-BAND EQ */
     .eq-presets {
@@ -1305,7 +1307,6 @@
         </div>
       </div>
 
-      <!-- Custom Wave Appearance Controls -->
       <div class="sub-section-box">
         <div class="sub-section-title"><span>🎨 Custom Wave Styling</span></div>
 
@@ -1371,10 +1372,23 @@
       </div>
     </div>
 
-    <!-- V2. BAND HEIGHTS & SENSITIVITY PANEL -->
+    <!-- V2. BAND HEIGHTS, NOISE GATE & SENSITIVITY PANEL -->
     <div class="panel-card" id="panel-v-bands">
       <div class="panel-header">
-        <span class="panel-title">🎚️ Frequency Heights & Sensitivity</span>
+        <span class="panel-title">🎚️ Frequency Heights, Gate & Sensitivity</span>
+      </div>
+
+      <!-- Visualizer Noise Gate / Threshold -->
+      <div class="control-group">
+        <div class="control-label">
+          <span>🚪 Visualizer Gate (Ignore Low Volume Below)</span>
+          <span class="control-val purple" id="vizGateVal">12%</span>
+        </div>
+        <div class="slider-stepper-row">
+          <button type="button" class="step-btn" onclick="stepSlider('vizGate', -2)">−</button>
+          <input type="range" class="purple-slider" id="vizGate" min="0" max="80" step="1" value="12" />
+          <button type="button" class="step-btn" onclick="stepSlider('vizGate', 2)">+</button>
+        </div>
       </div>
 
       <div class="control-group">
@@ -1684,7 +1698,7 @@
 
   // Visualizer State
   let videoRatio = '16:9';
-  let waveStyle = 'smooth'; // 'smooth' | 'bars' | 'dual' | 'circular' | 'neon' | 'peaks' | 'particles'
+  let waveStyle = 'smooth';
   let waveFlip = 'bottom';
   let treblePosition = 'sides';
   let waveRepeat = 1;
@@ -1704,7 +1718,7 @@
     localStorage.setItem('vocal3d_studio_settings', JSON.stringify(obj));
   }
 
-  // --- BUILT-IN & SAVED PRESETS ---
+  // --- 8 BUILT-IN STUDIO PRESETS (AUDIO + VISUALIZER) ---
   const BUILTIN_PRESETS = [
     {
       name: "✨ Soothing High Reverb",
@@ -1733,7 +1747,7 @@
       echoMix: 20,
       viz: {
         waveStyle: 'smooth', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        bassHeight: 110, midHeight: 105, trebleHeight: 95, waveSens: 125,
+        vizGate: 12, bassHeight: 110, midHeight: 105, trebleHeight: 95, waveSens: 125,
         waveColor1: '#f59e0b', waveColor2: '#3b82f6',
         waveThickness: 3, waveGlow: 14, waveFillOpacity: 45, waveOffset: 0, waveSmoothness: 60
       }
@@ -1765,7 +1779,7 @@
       echoMix: 18,
       viz: {
         waveStyle: 'peaks', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        bassHeight: 125, midHeight: 110, trebleHeight: 100, waveSens: 130,
+        vizGate: 14, bassHeight: 125, midHeight: 110, trebleHeight: 100, waveSens: 130,
         waveColor1: '#10b981', waveColor2: '#f59e0b',
         waveThickness: 2.5, waveGlow: 16, waveFillOpacity: 50, waveOffset: 0, waveSmoothness: 70
       }
@@ -1797,9 +1811,169 @@
       echoMix: 15,
       viz: {
         waveStyle: 'circular', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
-        bassHeight: 115, midHeight: 115, trebleHeight: 95, waveSens: 120,
+        vizGate: 10, bassHeight: 115, midHeight: 115, trebleHeight: 95, waveSens: 120,
         waveColor1: '#f59e0b', waveColor2: '#a855f7',
         waveThickness: 3, waveGlow: 18, waveFillOpacity: 35, waveOffset: 0, waveSmoothness: 60
+      }
+    },
+    {
+      name: "🌟 Golden Mehfil Glow",
+      builtin: true,
+      eqOn: true,
+      eq: [-1, 2.5, -1, 1.5, 3.5, 3, 2],
+      comp: 48,
+      revOn: true,
+      hallWidth: 92,
+      spatialWidth: 155,
+      decay: 3.6,
+      predelay: 35,
+      revMix: 46,
+      revTargetFreq: 2500,
+      revTargetGain: 3.0,
+      revLowCut: 150,
+      revHighCut: 5600,
+      echoOn: true,
+      echoMode: 'pingpong',
+      echoTime: 360,
+      echoFeedback: 26,
+      echoTone: 3000,
+      echoTargetFreq: 2100,
+      echoTargetGain: 2.0,
+      echoLowCut: 220,
+      echoMix: 16,
+      viz: {
+        waveStyle: 'particles', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+        vizGate: 12, bassHeight: 115, midHeight: 110, trebleHeight: 105, waveSens: 125,
+        waveColor1: '#fbbf24', waveColor2: '#ef4444',
+        waveThickness: 2.5, waveGlow: 18, waveFillOpacity: 40, waveOffset: 2, waveSmoothness: 70
+      }
+    },
+    {
+      name: "⚡ Neon Night Kalam",
+      builtin: true,
+      eqOn: true,
+      eq: [-2.5, 1, -2, 2, 4, 3.5, 3],
+      comp: 52,
+      revOn: true,
+      hallWidth: 88,
+      spatialWidth: 160,
+      decay: 3.2,
+      predelay: 45,
+      revMix: 40,
+      revTargetFreq: 2800,
+      revTargetGain: 3.5,
+      revLowCut: 170,
+      revHighCut: 6200,
+      echoOn: true,
+      echoMode: 'pingpong',
+      echoTime: 400,
+      echoFeedback: 35,
+      echoTone: 3400,
+      echoTargetFreq: 2400,
+      echoTargetGain: 3.0,
+      echoLowCut: 240,
+      echoMix: 24,
+      viz: {
+        waveStyle: 'neon', waveFlip: 'center', treblePosition: 'center', waveRepeat: 2,
+        vizGate: 15, bassHeight: 105, midHeight: 120, trebleHeight: 115, waveSens: 135,
+        waveColor1: '#38bdf8', waveColor2: '#a855f7',
+        waveThickness: 3, waveGlow: 22, waveFillOpacity: 0, waveOffset: 0, waveSmoothness: 50
+      }
+    },
+    {
+      name: "🎙️ Studio Podcast & Speech",
+      builtin: true,
+      eqOn: true,
+      eq: [-4, -1.5, -2.5, 2.5, 5, 3.5, 2],
+      comp: 60,
+      revOn: true,
+      hallWidth: 45,
+      spatialWidth: 115,
+      decay: 1.1,
+      predelay: 15,
+      revMix: 14,
+      revTargetFreq: 3000,
+      revTargetGain: 1.5,
+      revLowCut: 220,
+      revHighCut: 6000,
+      echoOn: false,
+      echoMode: 'classic',
+      echoTime: 240,
+      echoFeedback: 15,
+      echoTone: 3200,
+      echoTargetFreq: 2000,
+      echoTargetGain: 0,
+      echoLowCut: 250,
+      echoMix: 10,
+      viz: {
+        waveStyle: 'bars', waveFlip: 'center', treblePosition: 'sides', waveRepeat: 1,
+        vizGate: 18, bassHeight: 95, midHeight: 125, trebleHeight: 90, waveSens: 120,
+        waveColor1: '#3b82f6', waveColor2: '#10b981',
+        waveThickness: 3, waveGlow: 10, waveFillOpacity: 60, waveOffset: 0, waveSmoothness: 40
+      }
+    },
+    {
+      name: "🎧 Deep Bass & Echo",
+      builtin: true,
+      eqOn: true,
+      eq: [3.5, 2.5, -2, 1, 2.5, 2, 1.5],
+      comp: 55,
+      revOn: true,
+      hallWidth: 90,
+      spatialWidth: 150,
+      decay: 3.4,
+      predelay: 35,
+      revMix: 42,
+      revTargetFreq: 1600,
+      revTargetGain: 2.5,
+      revLowCut: 110,
+      revHighCut: 4500,
+      echoOn: true,
+      echoMode: 'pingpong',
+      echoTime: 450,
+      echoFeedback: 36,
+      echoTone: 2400,
+      echoTargetFreq: 1500,
+      echoTargetGain: 2.5,
+      echoLowCut: 180,
+      echoMix: 25,
+      viz: {
+        waveStyle: 'dual', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+        vizGate: 12, bassHeight: 145, midHeight: 100, trebleHeight: 90, waveSens: 130,
+        waveColor1: '#ef4444', waveColor2: '#f59e0b',
+        waveThickness: 3.5, waveGlow: 18, waveFillOpacity: 50, waveOffset: 0, waveSmoothness: 60
+      }
+    },
+    {
+      name: "🎯 Dry & Clean Vocal",
+      builtin: true,
+      eqOn: true,
+      eq: [-3, -1, -1.5, 2, 4, 3, 2],
+      comp: 50,
+      revOn: false,
+      hallWidth: 50,
+      spatialWidth: 105,
+      decay: 1.0,
+      predelay: 10,
+      revMix: 0,
+      revTargetFreq: 2500,
+      revTargetGain: 0,
+      revLowCut: 200,
+      revHighCut: 6000,
+      echoOn: false,
+      echoMode: 'classic',
+      echoTime: 250,
+      echoFeedback: 0,
+      echoTone: 3500,
+      echoTargetFreq: 2000,
+      echoTargetGain: 0,
+      echoLowCut: 200,
+      echoMix: 0,
+      viz: {
+        waveStyle: 'smooth', waveFlip: 'bottom', treblePosition: 'sides', waveRepeat: 1,
+        vizGate: 15, bassHeight: 100, midHeight: 115, trebleHeight: 100, waveSens: 115,
+        waveColor1: '#10b981', waveColor2: '#3b82f6',
+        waveThickness: 2.5, waveGlow: 10, waveFillOpacity: 40, waveOffset: 0, waveSmoothness: 60
       }
     }
   ];
@@ -1899,6 +2073,7 @@
         waveFlip: waveFlip,
         treblePosition: treblePosition,
         waveRepeat: waveRepeat,
+        vizGate: parseFloat(document.getElementById('vizGate').value),
         bassHeight: parseFloat(document.getElementById('bassHeight').value),
         midHeight: parseFloat(document.getElementById('midHeight').value),
         trebleHeight: parseFloat(document.getElementById('trebleHeight').value),
@@ -2031,6 +2206,7 @@
       if (p.viz.waveFlip) setWaveFlip(p.viz.waveFlip);
       if (p.viz.treblePosition) setTreblePosition(p.viz.treblePosition);
       if (p.viz.waveRepeat) setWaveRepeat(p.viz.waveRepeat);
+      if (p.viz.vizGate !== undefined) setSliderVal('vizGate', p.viz.vizGate);
       if (p.viz.bassHeight !== undefined) setSliderVal('bassHeight', p.viz.bassHeight);
       if (p.viz.midHeight !== undefined) setSliderVal('midHeight', p.viz.midHeight);
       if (p.viz.trebleHeight !== undefined) setSliderVal('trebleHeight', p.viz.trebleHeight);
@@ -3032,7 +3208,7 @@
 
   const vizInputIds = [
     'bgDim', 'bgBlur', 'logoSize', 'logoY', 'logoOpacity',
-    'bassHeight', 'midHeight', 'trebleHeight', 'waveSens',
+    'vizGate', 'bassHeight', 'midHeight', 'trebleHeight', 'waveSens',
     'waveColor1', 'waveColor2', 'waveThickness', 'waveGlow',
     'waveFillOpacity', 'waveOffset', 'waveSmoothness',
     'vizTitleText', 'vizArtistText', 'vizFontStyle', 'vizTitleColor'
@@ -3048,6 +3224,7 @@
       if (id === 'logoSize') document.getElementById('logoSizeVal').textContent = e.target.value + '%';
       if (id === 'logoY') document.getElementById('logoYVal').textContent = e.target.value + '%';
       if (id === 'logoOpacity') document.getElementById('logoOpacityVal').textContent = e.target.value + '%';
+      if (id === 'vizGate') document.getElementById('vizGateVal').textContent = e.target.value + '%';
       if (id === 'bassHeight') document.getElementById('bassHeightVal').textContent = e.target.value + '%';
       if (id === 'midHeight') document.getElementById('midHeightVal').textContent = e.target.value + '%';
       if (id === 'trebleHeight') document.getElementById('trebleHeightVal').textContent = e.target.value + '%';
@@ -3077,8 +3254,10 @@
     return Number.isNaN(parsed) ? fallback : parsed;
   }
 
+  // Build Shaped Spectrum WITH Visualizer Gate (Volume Threshold)
   function buildShapedHalfSpectrum(freqBins) {
     const baseLen = Math.min(48, freqBins.length);
+    const gateThreshold = getNumVal('vizGate', 12) / 100; // 0.0 to 0.80
     const bassMult = getNumVal('bassHeight', 100) / 100;
     const midMult = getNumVal('midHeight', 100) / 100;
     const trebleMult = getNumVal('trebleHeight', 100) / 100;
@@ -3087,15 +3266,22 @@
 
     const weighted = new Float32Array(baseLen);
     for (let i = 0; i < baseLen; i++) {
+      const norm = freqBins[i] / 255;
+
+      // Apply Noise Gate: ignore signals below gateThreshold, smoothly rescale above it
+      let gatedNorm = 0;
+      if (norm > gateThreshold) {
+        gatedNorm = (norm - gateThreshold) / Math.max(0.05, 1 - gateThreshold);
+      }
+
       const ratio = i / baseLen;
       let bandMult = midMult;
       if (ratio < 0.30) bandMult = bassMult;
       else if (ratio >= 0.68) bandMult = trebleMult;
 
-      weighted[i] = Math.min(1.5, (freqBins[i] / 255) * bandMult * overallSens);
+      weighted[i] = Math.min(1.5, gatedNorm * bandMult * overallSens);
     }
 
-    // Apply neighbor smoothing if smoothness > 0
     if (smoothFactor > 0) {
       const smoothed = new Float32Array(baseLen);
       for (let i = 0; i < baseLen; i++) {
@@ -3124,14 +3310,14 @@
     return repeated;
   }
 
-  // Helper to trace smooth or sharp polyline points
-  function traceWavePathPoints(ctx, pts) {
+  // Smooth curve tracer (starts from already-moved cursor without slanted jump!)
+  function traceWaveCurveTo(ctx, pts) {
     if (pts.length === 0) return;
     const smoothFactor = getNumVal('waveSmoothness', 60) / 100;
-    ctx.moveTo(pts[0].x, pts[0].y);
     if (smoothFactor <= 0.1 || pts.length < 3) {
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     } else {
+      ctx.lineTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length - 1; i++) {
         const xc = (pts[i].x + pts[i + 1].x) / 2;
         const yc = (pts[i].y + pts[i + 1].y) / 2;
@@ -3142,7 +3328,7 @@
     }
   }
 
-  // Core Multi-Layer Symmetrical Visualizer Renderer (7 Wave Styles + Custom Controls)
+  // Core Multi-Layer Symmetrical Visualizer Renderer (Straight Baseline Fixed!)
   function renderVisualizerFrame(ctx, w, h, freqBins, timeSec = 0) {
     ctx.save();
     ctx.clearRect(0, 0, w, h);
@@ -3258,7 +3444,6 @@
       const baseRadius = Math.min(w, h) * (logoSizeRatio * 0.56 + 0.06);
       const maxPulse = Math.min(w, h) * 0.14;
 
-      // Full 360 symmetrical ring
       const totalRingPts = numPoints * 2;
       ctx.beginPath();
       for (let i = 0; i <= totalRingPts; i++) {
@@ -3280,7 +3465,6 @@
       ctx.strokeStyle = c1;
       ctx.stroke();
 
-      // Inner accent ring
       ctx.beginPath();
       ctx.arc(cx, cy, baseRadius * 0.94, 0, Math.PI * 2);
       ctx.lineWidth = Math.max(1, strokeW * 0.5);
@@ -3298,7 +3482,7 @@
       const barW = Math.max(1.5, barStep * 0.62);
 
       for (let i = 0; i < numPoints; i++) {
-        const amp = Math.max(3, halfSpectrum[i] * maxWaveH);
+        const amp = Math.max(2, halfSpectrum[i] * maxWaveH);
         const offset = i * barStep;
         const xRight = halfW + offset + (barStep - barW) / 2;
         const xLeft = halfW - offset - barStep + (barStep - barW) / 2;
@@ -3331,9 +3515,13 @@
       return;
     }
 
-    // Helper for Linear Symmetrical Styles (Smooth, Dual, Neon, Mountain Peaks, Particle Dots)
+    // Build exact symmetrical edge-to-edge points (0 -> halfW -> w) so baseline is 100% straight!
     const buildSymPoints = (scaleMult, baseY, dir) => {
       const pts = [];
+      // Left edge anchor at x = 0
+      const edgeLeftAmp = Math.max(2, halfSpectrum[numPoints - 1] * maxWaveH * scaleMult);
+      pts.push({ x: 0, y: baseY + dir * edgeLeftAmp, amp: edgeLeftAmp });
+
       for (let i = numPoints - 1; i >= 0; i--) {
         const x = halfW - ((i + 0.5) / numPoints) * halfW;
         const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
@@ -3344,6 +3532,10 @@
         const amp = Math.max(2, halfSpectrum[i] * maxWaveH * scaleMult);
         pts.push({ x, y: baseY + dir * amp, amp });
       }
+
+      // Right edge anchor at x = w
+      const edgeRightAmp = Math.max(2, halfSpectrum[numPoints - 1] * maxWaveH * scaleMult);
+      pts.push({ x: w, y: baseY + dir * edgeRightAmp, amp: edgeRightAmp });
       return pts;
     };
 
@@ -3354,10 +3546,13 @@
         const botPts = buildSymPoints(scaleMult, cy, 1).reverse();
 
         ctx.beginPath();
-        traceWavePathPoints(ctx, topPts);
+        ctx.moveTo(topPts[0].x, topPts[0].y);
+        traceWaveCurveTo(ctx, topPts);
+
         if (closeToBase) {
           ctx.lineTo(w, cy);
-          traceWavePathPoints(ctx, botPts);
+          ctx.lineTo(botPts[0].x, botPts[0].y);
+          traceWaveCurveTo(ctx, botPts);
           ctx.lineTo(0, cy);
           ctx.closePath();
 
@@ -3376,7 +3571,8 @@
 
         if (!closeToBase) {
           ctx.beginPath();
-          traceWavePathPoints(ctx, botPts);
+          ctx.moveTo(botPts[0].x, botPts[0].y);
+          traceWaveCurveTo(ctx, botPts);
           ctx.stroke();
         }
         return topPts;
@@ -3390,8 +3586,9 @@
       ctx.beginPath();
       if (closeToBase) {
         ctx.moveTo(0, baseY);
-        traceWavePathPoints(ctx, pts);
+        traceWaveCurveTo(ctx, pts);
         ctx.lineTo(w, baseY);
+        ctx.lineTo(0, baseY);
         ctx.closePath();
 
         if (layerFillAlpha > 0) {
@@ -3404,7 +3601,8 @@
           ctx.fill();
         }
       } else {
-        traceWavePathPoints(ctx, pts);
+        ctx.moveTo(pts[0].x, pts[0].y);
+        traceWaveCurveTo(ctx, pts);
       }
 
       ctx.lineWidth = lineW;
@@ -3414,35 +3612,31 @@
     };
 
     if (waveStyle === 'neon') {
-      // STYLE 5: NEON ELECTRIC LINE (Pure glowing lines, no solid fill)
       drawSingleWaveLayer(1.0, 0, c2, strokeW + 2.5, false);
       drawSingleWaveLayer(0.96, 0, c1, Math.max(1.5, strokeW * 0.7), false);
     } else if (waveStyle === 'peaks') {
-      // STYLE 6: 3D MOUNTAIN PEAKS (3 layered depth waves)
       drawSingleWaveLayer(1.22, fillAlpha * 0.45, c2, Math.max(1, strokeW * 0.6), true);
       drawSingleWaveLayer(0.95, fillAlpha * 0.75, c1, strokeW, true);
       drawSingleWaveLayer(0.65, fillAlpha * 0.95, '#ffffff', Math.max(1, strokeW * 0.5), true);
     } else if (waveStyle === 'dual') {
-      // STYLE 3: DUAL GLOW WAVE
       drawSingleWaveLayer(1.15, fillAlpha * 0.5, c2, Math.max(1.5, strokeW * 0.75), true);
       drawSingleWaveLayer(0.90, fillAlpha, c1, strokeW, true);
     } else if (waveStyle === 'particles') {
-      // STYLE 7: FLOATING PARTICLE DOTS + WAVE
       const pts = drawSingleWaveLayer(0.92, fillAlpha * 0.85, c1, strokeW, true);
       const isTop = (waveFlip === 'top');
       const dir = isTop ? 1 : -1;
-      for (let i = 0; i < pts.length; i += 2) {
+      for (let i = 1; i < pts.length - 1; i += 2) {
         const p = pts[i];
+        if (p.amp <= 3) continue; // Hide floating dots when signal is below gate!
         const floatDist = 8 + (p.amp * 0.35) + Math.sin(timeSec * 5 + i) * 5;
         const dotY = p.y + dir * floatDist;
         const radius = Math.max(1.8, (p.amp / maxWaveH) * 4.5);
         ctx.beginPath();
         ctx.arc(p.x, dotY, radius, 0, Math.PI * 2);
-        ctx.fillStyle = (i % 4 === 0) ? c2 : c1;
+        ctx.fillStyle = (i % 4 === 1) ? c2 : c1;
         ctx.fill();
       }
     } else {
-      // STYLE 1: SMOOTH SYMMETRICAL WAVE
       drawSingleWaveLayer(1.0, fillAlpha, c1, strokeW, true);
     }
 
